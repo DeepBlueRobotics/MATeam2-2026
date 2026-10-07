@@ -9,6 +9,9 @@ package org.carlmontrobotics;
 // import org.carlmontrobotics.commands.*;
 import static org.carlmontrobotics.Constants.OI;
 
+import org.carlmontrobotics.commands.TeleopDrive;
+import org.carlmontrobotics.subsystems.Drivetrain;
+
 //controllers
 import edu.wpi.first.wpilibj.GenericHID;
 import edu.wpi.first.wpilibj.XboxController.Axis;
@@ -31,29 +34,31 @@ public class RobotContainer {
   //2. Use absolute paths from constants to reduce confusion
   public final GenericHID driverController = new GenericHID(OI.Driver.port);
   public final GenericHID manipulatorController = new GenericHID(OI.Manipulator.port);
-
+  public final Drivetrain drivetrain = new Drivetrain();
   public RobotContainer() {
-
     setDefaultCommands();
     setBindingsDriver();
     setBindingsManipulator();
+    registerAutoCommands();
   }
 
   private void setDefaultCommands() {
-    // drivetrain.setDefaultCommand(new TeleopDrive(
-    //   drivetrain,
-    //   () -> ProcessedAxisValue(driverController, Axis.kLeftY)),
-    //   () -> ProcessedAxisValue(driverController, Axis.kLeftX)),
-    //   () -> ProcessedAxisValue(driverController, Axis.kRightX)),
-    //   () -> driverController.getRawButton(OI.Driver.slowDriveButton)
-    // ));
-  }
+    drivetrain.setDefaultCommand(new TeleopDrive(
+      drivetrain,
+     () -> ProcessedAxisValue(driverController, Axis.kLeftY),
+
+     () -> ProcessedAxisValue(driverController, Axis.kLeftX),
+
+     () -> ProcessedAxisValue(driverController, Axis.kRightX),
+     
+     () -> driverController.getRawButton(OI.Driver.TURN_ON_BACK_AXIS_BUTTON)));
+  } 
   private void setBindingsDriver() {}
   private void setBindingsManipulator() {}
+  private void registerAutoCommands() {}
 
-  public Command getAutonomousCommand() {
-    return Commands.print("No autonomous command configured");
-  }
+  
+  public Command getAutonomousCommand() {}
 
   /**
    * Flips an axis' Y coordinates upside down, but only if the select axis is a joystick axis
