@@ -49,16 +49,16 @@ public class RobotContainer {
 
      () -> ProcessedAxisValue(driverController, Axis.kLeftX),
 
-     () -> ProcessedAxisValue(driverController, Axis.kRightX),
-     
-     () -> driverController.getRawButton(OI.Driver.TURN_ON_BACK_AXIS_BUTTON)));
+     () -> ProcessedAxisValue(driverController, Axis.kRightX)));
   } 
   private void setBindingsDriver() {}
   private void setBindingsManipulator() {}
   private void registerAutoCommands() {}
 
   
-  public Command getAutonomousCommand() {}
+  public Command getAutonomousCommand() {
+    return null;
+  }
 
   /**
    * Flips an axis' Y coordinates upside down, but only if the select axis is a joystick axis
