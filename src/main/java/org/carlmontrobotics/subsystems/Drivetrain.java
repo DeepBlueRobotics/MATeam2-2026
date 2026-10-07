@@ -16,20 +16,18 @@ import edu.wpi.first.wpilibj2.command.SubsystemBase;
 
 public class Drivetrain extends SubsystemBase {
   /** Creates a new Drivetrain. */
-  SparkBase frontLeftMotor;
-  SparkBase frontRightMotor;
-  SparkBase backLeftMotor;
-  SparkBase backRightMotor;
-  public Drivetrain() {}
+  public SparkBase frontLeftMotor;
+  public SparkBase frontRightMotor;
+  public SparkBase backLeftMotor;
+  public SparkBase backRightMotor;
+  public Drivetrain() {
+    frontLeftMotor = MotorControllerFactory.createSpark(1, MotorConfig.NEO);
+    frontRightMotor = MotorControllerFactory.createSpark(2, MotorConfig.NEO);
+    backLeftMotor = MotorControllerFactory.createSpark(3, MotorConfig.NEO);
+    backRightMotor = MotorControllerFactory.createSpark(4, MotorConfig.NEO);
+  }
 
-/*public void tankDrive(double leftMotorSpeed, double rightMotorSpeed){
-  leftMotor.set(leftMotorSpeed);
-  rightMotor.set(rightMotorSpeed);
-}*/
-
-/*
 public void mecanumDrive(double forward, double strafe, double rotation, boolean turnOnBackAxis){
-
     double topLeftSpeed = forward + strafe + rotation;
     double topRightSpeed = forward - strafe - rotation;
     double bottomLeftSpeed;
@@ -46,7 +44,6 @@ public void mecanumDrive(double forward, double strafe, double rotation, boolean
     backLeftMotor.set(MathUtil.clamp(bottomLeftSpeed, -1.0, 1.0) * Driver.MOTOR_SLOWDOWN);
     backRightMotor.set(MathUtil.clamp(bottomRightSpeed, -1.0, 1.0) * Driver.MOTOR_SLOWDOWN);
   }
-*/
 
   @Override
   public void periodic() {

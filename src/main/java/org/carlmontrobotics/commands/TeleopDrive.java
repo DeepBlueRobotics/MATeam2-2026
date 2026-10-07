@@ -4,8 +4,7 @@
 
 package org.carlmontrobotics.commands;
 
-imedu.wpi.first.wpilibj.drive.MecanumDrive;
-import java.util.function.BooleanSupplier;
+import edu.wpi.first.wpilibj.drive.MecanumDrive;
 import java.util.function.DoubleSupplier;
 
 import org.carlmontrobotics.subsystems.Drivetrain;
@@ -14,17 +13,24 @@ import edu.wpi.first.wpilibj2.command.Command;
 
 /* You should consider using the more terse Command factories API instead https://docs.wpilib.org/en/stable/docs/software/commandbased/organizing-command-based.html#defining-commands */
 public class TeleopDrive extends Command {
-  /** Creates a new TellyopDrive*/
+  /*Creates a new TellyopDrive*/
   Drivetrain drivetrain;
-    DoubleSupplier forward;
-    DoubleSupplier swerve;
-    DoubleSupplier rotation;
+  MecanumDrive mecanumDrive;
+  DoubleSupplier forward;
+  DoubleSupplier swerve;
+  DoubleSupplier rotation;
   public TeleopDrive(Drivetrain drivetrain, DoubleSupplier forward, DoubleSupplier swerve, DoubleSupplier rotation) {
     // Use addRequirements() here to declare subsystem dependencies.
     this.drivetrain = drivetrain;
     this.forward = forward;
     this.swerve = swerve;
     this.rotation = rotation;
+    mecanumDrive = new MecanumDrive(
+      drivetrain.frontLeftMotor::set, 
+      drivetrain.frontRightMotor::set, 
+      drivetrain.backLeftMotor::set, 
+      drivetrain.backRightMotor::set
+    );
     addRequirements(drivetrain);
   }
 
@@ -35,7 +41,7 @@ public class TeleopDrive extends Command {
   // Called every time the scheduler runs while the command is scheduled.
   @Override
   public void execute() {
-
+    mecanumDrive.driveCartesian(forward.getAsDouble(), swerve.getAsDouble(), rotation.getAsDouble());
   }
 
   // Called once the command ends or is interrupted.
