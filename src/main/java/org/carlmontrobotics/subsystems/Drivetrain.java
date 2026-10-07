@@ -21,10 +21,10 @@ public class Drivetrain extends SubsystemBase {
   public SparkBase backLeftMotor;
   public SparkBase backRightMotor;
   public Drivetrain() {
-    frontLeftMotor = MotorControllerFactory.createSpark(1, MotorConfig.NEO);
-    frontRightMotor = MotorControllerFactory.createSpark(2, MotorConfig.NEO);
-    backLeftMotor = MotorControllerFactory.createSpark(3, MotorConfig.NEO);
-    backRightMotor = MotorControllerFactory.createSpark(4, MotorConfig.NEO);
+    frontLeftMotor = MotorControllerFactory.createSpark(Driver.FRONT_LEFT_MOTOR_ID, MotorConfig.NEO);
+    frontRightMotor = MotorControllerFactory.createSpark(Driver.FRONT_RIGHT_MOTOR_ID, MotorConfig.NEO);
+    backLeftMotor = MotorControllerFactory.createSpark(Driver.BACK_LEFT_MOTOR_ID, MotorConfig.NEO);
+    backRightMotor = MotorControllerFactory.createSpark(Driver.BACK_RIGHT_MOTOR_ID, MotorConfig.NEO);
   }
 
 public void mecanumDrive(double forward, double strafe, double rotation, boolean turnOnBackAxis){
