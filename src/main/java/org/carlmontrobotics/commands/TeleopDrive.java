@@ -14,6 +14,7 @@ public class TeleopDrive extends Command {
   /*Creates a new TeleopDrive*/
   Drivetrain drivetrain;
   public TeleopDrive(Drivetrain drivetrain) {
+    this.drivetrain = drivetrain;
     // Use addRequirements() here to declare subsystem dependencies.
     addRequirements(drivetrain);
   }

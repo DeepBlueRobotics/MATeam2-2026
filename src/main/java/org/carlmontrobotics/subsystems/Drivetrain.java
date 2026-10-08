@@ -8,7 +8,7 @@ import edu.wpi.first.wpilibj.drive.MecanumDrive;
 
 import java.util.function.DoubleSupplier;
 
-import org.carlmontrobotics.Constants.OI.Driver;
+import org.carlmontrobotics.Constants.DrivetrainC;
 import org.carlmontrobotics.lib199.MotorConfig;
 import org.carlmontrobotics.lib199.MotorControllerFactory;
 
@@ -27,31 +27,31 @@ public class Drivetrain extends SubsystemBase {
   DoubleSupplier forward;
   DoubleSupplier swerve;
   DoubleSupplier rotation;
-  public Drivetrain(DoubleSupplier forward, DoubleSupplier swerve, DoubleSupplier rotation) {
+  public Drivetrain(DoubleSupplier swerve, DoubleSupplier forward, DoubleSupplier rotation) {
     this.forward = forward;
     this.swerve = swerve;
     this.rotation = rotation;
-    frontLeftMotor = MotorControllerFactory.createSpark(Driver.FRONT_LEFT_MOTOR_ID, MotorConfig.NEO);
-    frontRightMotor = MotorControllerFactory.createSpark(Driver.FRONT_RIGHT_MOTOR_ID, MotorConfig.NEO);
-    backLeftMotor = MotorControllerFactory.createSpark(Driver.BACK_LEFT_MOTOR_ID, MotorConfig.NEO);
-    backRightMotor = MotorControllerFactory.createSpark(Driver.BACK_RIGHT_MOTOR_ID, MotorConfig.NEO);
+    frontLeftMotor = MotorControllerFactory.createSpark(DrivetrainC.FRONT_LEFT_MOTOR_ID, MotorConfig.NEO);
+    frontRightMotor = MotorControllerFactory.createSpark(DrivetrainC.FRONT_RIGHT_MOTOR_ID, MotorConfig.NEO);
+    backLeftMotor = MotorControllerFactory.createSpark(DrivetrainC.BACK_LEFT_MOTOR_ID, MotorConfig.NEO);
+    backRightMotor = MotorControllerFactory.createSpark(DrivetrainC.BACK_RIGHT_MOTOR_ID, MotorConfig.NEO);
     mecanumDrive = new MecanumDrive(
       frontLeftMotor::set, 
-      frontRightMotor::set, 
       backLeftMotor::set, 
+      frontRightMotor::set, 
       backRightMotor::set
     );
   }
 
-public void oldMecanumDrive(double forward, double strafe, double rotation, boolean turnOnBackAxis){
+public void oldMecanumDrive(double forward, double strafe, double rotation){
     double topLeftSpeed = forward + strafe + rotation;
     double topRightSpeed = forward - strafe - rotation;
     double bottomLeftSpeed = forward - strafe + rotation;
     double bottomRightSpeed = forward + strafe - rotation;
-    frontLeftMotor.set(MathUtil.clamp(topLeftSpeed, -1.0, 1.0) * Driver.MOTOR_SLOWDOWN);
-    frontRightMotor.set(MathUtil.clamp(topRightSpeed, -1.0, 1.0) * Driver.MOTOR_SLOWDOWN);
-    backLeftMotor.set(MathUtil.clamp(bottomLeftSpeed, -1.0, 1.0) * Driver.MOTOR_SLOWDOWN);
-    backRightMotor.set(MathUtil.clamp(bottomRightSpeed, -1.0, 1.0) * Driver.MOTOR_SLOWDOWN);
+    frontLeftMotor.set(MathUtil.clamp(topLeftSpeed, -1.0, 1.0) * DrivetrainC.MOTOR_SLOWDOWN);
+    frontRightMotor.set(MathUtil.clamp(topRightSpeed, -1.0, 1.0) * DrivetrainC.MOTOR_SLOWDOWN);
+    backLeftMotor.set(MathUtil.clamp(bottomLeftSpeed, -1.0, 1.0) * DrivetrainC.MOTOR_SLOWDOWN);
+    backRightMotor.set(MathUtil.clamp(bottomRightSpeed, -1.0, 1.0) * DrivetrainC.MOTOR_SLOWDOWN);
   }
 
   public void mecanumDriveCartesian(){

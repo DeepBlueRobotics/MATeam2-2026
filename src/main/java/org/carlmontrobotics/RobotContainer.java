@@ -35,11 +35,11 @@ public class RobotContainer {
   public final GenericHID driverController = new GenericHID(OI.Driver.port);
   public final GenericHID manipulatorController = new GenericHID(OI.Manipulator.port);
   public final Drivetrain drivetrain = new Drivetrain(
-    () -> ProcessedAxisValue(driverController, Axis.kLeftX),
+    () -> ProcessedAxisValue(driverController, Axis.kLeftX), //swerve
 
-    () -> ProcessedAxisValue(driverController, Axis.kLeftY),
+    () -> ProcessedAxisValue(driverController, Axis.kLeftY), //forward
 
-    () -> ProcessedAxisValue(driverController, Axis.kRightX)
+    () -> ProcessedAxisValue(driverController, Axis.kRightX) //rotation
   );
   public RobotContainer() {
     setDefaultCommands();
