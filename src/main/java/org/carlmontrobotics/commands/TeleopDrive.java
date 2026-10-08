@@ -32,7 +32,7 @@ public class TeleopDrive extends Command {
   // Called every time the scheduler runs while the command is scheduled.
   @Override
   public void execute() {
-    drivetrain.MecanumDriveCartesian(forward.getAsDouble(), swerve.getAsDouble(), rotation.getAsDouble());
+    drivetrain.mecanumDriveCartesian(swerve.getAsDouble(), forward.getAsDouble(), rotation.getAsDouble());
   }
 
   // Called once the command ends or is interrupted.

@@ -52,8 +52,8 @@ public void oldMecanumDrive(double forward, double strafe, double rotation, bool
     backRightMotor.set(MathUtil.clamp(bottomRightSpeed, -1.0, 1.0) * Driver.MOTOR_SLOWDOWN);
   }
 
-  public void MecanumDriveCartesian(double forward, double swerve, double rotation){
-    mecanumDrive.driveCartesian(forward, swerve, rotation);
+  public void mecanumDriveCartesian(double swerve, double forward, double rotation){
+    mecanumDrive.driveCartesian(swerve, forward, rotation);
   }
 
   @Override
