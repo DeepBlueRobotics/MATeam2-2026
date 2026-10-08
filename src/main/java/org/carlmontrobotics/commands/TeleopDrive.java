@@ -13,15 +13,8 @@ import edu.wpi.first.wpilibj2.command.Command;
 public class TeleopDrive extends Command {
   /*Creates a new TeleopDrive*/
   Drivetrain drivetrain;
-  DoubleSupplier forward;
-  DoubleSupplier swerve;
-  DoubleSupplier rotation;
-  public TeleopDrive(Drivetrain drivetrain, DoubleSupplier forward, DoubleSupplier swerve, DoubleSupplier rotation) {
+  public TeleopDrive(Drivetrain drivetrain) {
     // Use addRequirements() here to declare subsystem dependencies.
-    this.drivetrain = drivetrain;
-    this.forward = forward;
-    this.swerve = swerve;
-    this.rotation = rotation;
     addRequirements(drivetrain);
   }
 
@@ -32,7 +25,7 @@ public class TeleopDrive extends Command {
   // Called every time the scheduler runs while the command is scheduled.
   @Override
   public void execute() {
-    drivetrain.mecanumDriveCartesian(swerve.getAsDouble(), forward.getAsDouble(), rotation.getAsDouble());
+    drivetrain.mecanumDriveCartesian();
   }
 
   // Called once the command ends or is interrupted.

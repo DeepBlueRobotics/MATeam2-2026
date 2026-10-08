@@ -34,7 +34,13 @@ public class RobotContainer {
   //2. Use absolute paths from constants to reduce confusion
   public final GenericHID driverController = new GenericHID(OI.Driver.port);
   public final GenericHID manipulatorController = new GenericHID(OI.Manipulator.port);
-  public final Drivetrain drivetrain = new Drivetrain();
+  public final Drivetrain drivetrain = new Drivetrain(
+    () -> ProcessedAxisValue(driverController, Axis.kLeftX),
+
+    () -> ProcessedAxisValue(driverController, Axis.kLeftY),
+
+    () -> ProcessedAxisValue(driverController, Axis.kRightX)
+  );
   public RobotContainer() {
     setDefaultCommands();
     setBindingsDriver();
@@ -43,13 +49,7 @@ public class RobotContainer {
   }
 
   private void setDefaultCommands() {
-    drivetrain.setDefaultCommand(new TeleopDrive(
-      drivetrain,
-     () -> ProcessedAxisValue(driverController, Axis.kLeftY),
-
-     () -> ProcessedAxisValue(driverController, Axis.kLeftX),
-
-     () -> ProcessedAxisValue(driverController, Axis.kRightX)));
+    drivetrain.setDefaultCommand(new TeleopDrive(drivetrain));
   } 
   private void setBindingsDriver() {}
   private void setBindingsManipulator() {}
