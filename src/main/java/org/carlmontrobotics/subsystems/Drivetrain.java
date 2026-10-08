@@ -16,18 +16,25 @@ import edu.wpi.first.wpilibj2.command.SubsystemBase;
 
 public class Drivetrain extends SubsystemBase {
   /** Creates a new Drivetrain. */
-  public SparkBase frontLeftMotor;
-  public SparkBase frontRightMotor;
-  public SparkBase backLeftMotor;
-  public SparkBase backRightMotor;
+  SparkBase frontLeftMotor;
+  SparkBase frontRightMotor;
+  SparkBase backLeftMotor;
+  SparkBase backRightMotor;
+  MecanumDrive mecanumDrive;
   public Drivetrain() {
     frontLeftMotor = MotorControllerFactory.createSpark(Driver.FRONT_LEFT_MOTOR_ID, MotorConfig.NEO);
     frontRightMotor = MotorControllerFactory.createSpark(Driver.FRONT_RIGHT_MOTOR_ID, MotorConfig.NEO);
     backLeftMotor = MotorControllerFactory.createSpark(Driver.BACK_LEFT_MOTOR_ID, MotorConfig.NEO);
     backRightMotor = MotorControllerFactory.createSpark(Driver.BACK_RIGHT_MOTOR_ID, MotorConfig.NEO);
+    mecanumDrive = new MecanumDrive(
+      frontLeftMotor::set, 
+      frontRightMotor::set, 
+      backLeftMotor::set, 
+      backRightMotor::set
+    );
   }
 
-public void mecanumDrive(double forward, double strafe, double rotation, boolean turnOnBackAxis){
+public void oldMecanumDrive(double forward, double strafe, double rotation, boolean turnOnBackAxis){
     double topLeftSpeed = forward + strafe + rotation;
     double topRightSpeed = forward - strafe - rotation;
     double bottomLeftSpeed;
@@ -43,6 +50,10 @@ public void mecanumDrive(double forward, double strafe, double rotation, boolean
     frontRightMotor.set(MathUtil.clamp(topRightSpeed, -1.0, 1.0) * Driver.MOTOR_SLOWDOWN);
     backLeftMotor.set(MathUtil.clamp(bottomLeftSpeed, -1.0, 1.0) * Driver.MOTOR_SLOWDOWN);
     backRightMotor.set(MathUtil.clamp(bottomRightSpeed, -1.0, 1.0) * Driver.MOTOR_SLOWDOWN);
+  }
+
+  public void MecanumDriveCartesian(double forward, double swerve, double rotation){
+    mecanumDrive.driveCartesian(forward, swerve, rotation);
   }
 
   @Override
