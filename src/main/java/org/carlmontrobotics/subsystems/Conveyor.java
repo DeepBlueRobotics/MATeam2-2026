@@ -3,7 +3,7 @@
 // the WPILib BSD license file in the root directory of this project.
 
 package org.carlmontrobotics.subsystems;
-import org.carlmontrobotics.Constants.OI.Manipulator;
+import org.carlmontrobotics.Constants.OI.ConveyorC;
 import org.carlmontrobotics.lib199.MotorConfig;
 import org.carlmontrobotics.lib199.MotorControllerFactory;
 
@@ -17,8 +17,16 @@ public class Conveyor extends SubsystemBase {
     conveyorMotor = MotorControllerFactory.createSpark(1, MotorConfig.NEO);
   }
 
-  public void turnConveyor(){
-    conveyorMotor.set(Manipulator.CONVEYOR_SPEED);
+  public void loadConveyor(){
+    conveyorMotor.set(ConveyorC.CONVEYOR_LOAD_SPEED);
+  }
+
+  public void ejectConveryor(){
+    conveyorMotor.set(ConveyorC.CONVEYOR_EJECT_SPEED);
+  }
+
+  public void stopConveyor(){
+    conveyorMotor.set(0.0);
   }
 
   @Override

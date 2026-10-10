@@ -19,7 +19,10 @@ public final class Constants {
         }
         public static final class Manipulator {
             public static final int port = 1;
-            public static final double CONVEYOR_SPEED = 0.65;
+        }
+        public static final class ConveyorC{
+            public static final double CONVEYOR_EJECT_SPEED = 0.65;
+            public static final double CONVEYOR_LOAD_SPEED = 0.5;
         }
     }
 }
