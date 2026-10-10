@@ -9,6 +9,7 @@ package org.carlmontrobotics;
 // import org.carlmontrobotics.commands.*;
 import static org.carlmontrobotics.Constants.OI;
 
+import org.carlmontrobotics.Constants.OI.Driver;
 import org.carlmontrobotics.commands.TeleopDrive;
 import org.carlmontrobotics.subsystems.Drivetrain;
 
@@ -53,7 +54,10 @@ public class RobotContainer {
       () -> ProcessedAxisValue(driverController, Axis.kRightX)
     ));
   } 
-  private void setBindingsDriver() {}
+  private void setBindingsDriver() {
+    new JoystickButton(driverController, Driver.BABY_MODE_BUTTON)
+      .onTrue(new InstantCommand(drivetrain::toggleBabyMode));
+  }
   private void setBindingsManipulator() {}
   private void registerAutoCommands() {}
 
