@@ -14,7 +14,7 @@ public class Conveyor extends SubsystemBase {
   SparkBase conveyorMotor;
   /** Creates a new Conveyer. */
   public Conveyor() {
-    conveyorMotor = MotorControllerFactory.createSpark(1, MotorConfig.NEO);
+    conveyorMotor = MotorControllerFactory.createSpark(ConveyorC.CONVEYOR_MOTOR_ID, MotorConfig.NEO);
   }
 
   public void loadConveyor(){

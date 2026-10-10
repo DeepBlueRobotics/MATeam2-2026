@@ -4,6 +4,8 @@
 
 package org.carlmontrobotics;
 
+import edu.wpi.first.wpilibj.XboxController.Button;
+
 /**
  * The Constants class provides a convenient place for teams to hold robot-wide numerical or boolean
  * constants. This class should not be used for any other purpose. All constants should be declared
@@ -23,6 +25,9 @@ public final class Constants {
         public static final class ConveyorC{
             public static final double CONVEYOR_EJECT_SPEED = 0.65;
             public static final double CONVEYOR_LOAD_SPEED = 0.5;
+            public static final int CONVEYOR_MOTOR_ID = 6;
+            public static final int CONVEYOR_EJECT_BUTTON = Button.kA.value;
+            public static final int CONVEYOR_LOAD_BUTTON = Button.kB.value;
         }
     }
 }

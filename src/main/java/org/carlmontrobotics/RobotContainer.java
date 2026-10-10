@@ -9,6 +9,11 @@ package org.carlmontrobotics;
 // import org.carlmontrobotics.commands.*;
 import static org.carlmontrobotics.Constants.OI;
 
+import org.carlmontrobotics.Constants.OI.ConveyorC;
+import org.carlmontrobotics.commands.EjectConveyor;
+import org.carlmontrobotics.commands.LoadConveyor;
+import org.carlmontrobotics.subsystems.Conveyor;
+
 //controllers
 import edu.wpi.first.wpilibj.GenericHID;
 import edu.wpi.first.wpilibj.XboxController.Axis;
@@ -31,6 +36,7 @@ public class RobotContainer {
   //2. Use absolute paths from constants to reduce confusion
   public final GenericHID driverController = new GenericHID(OI.Driver.port);
   public final GenericHID manipulatorController = new GenericHID(OI.Manipulator.port);
+  public final Conveyor conveyor = new Conveyor();
 
   public RobotContainer() {
 
@@ -49,7 +55,13 @@ public class RobotContainer {
     // ));
   }
   private void setBindingsDriver() {}
-  private void setBindingsManipulator() {}
+  private void setBindingsManipulator() {
+    new JoystickButton(manipulatorController, ConveyorC.CONVEYOR_EJECT_BUTTON)
+      .whileTrue(new EjectConveyor(conveyor));
+
+    new JoystickButton(manipulatorController, ConveyorC.CONVEYOR_LOAD_BUTTON)
+      .whileTrue(new LoadConveyor(conveyor));
+  }
 
   public Command getAutonomousCommand() {
     return Commands.print("No autonomous command configured");
