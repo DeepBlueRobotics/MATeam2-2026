@@ -15,7 +15,7 @@ import org.carlmontrobotics.subsystems.Drivetrain;
 //controllers
 import edu.wpi.first.wpilibj.GenericHID;
 import edu.wpi.first.wpilibj.XboxController.Axis;
-
+import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
 //commands
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.Commands;
@@ -34,13 +34,7 @@ public class RobotContainer {
   //2. Use absolute paths from constants to reduce confusion
   public final GenericHID driverController = new GenericHID(OI.Driver.port);
   public final GenericHID manipulatorController = new GenericHID(OI.Manipulator.port);
-  public final Drivetrain drivetrain = new Drivetrain(
-    () -> ProcessedAxisValue(driverController, Axis.kLeftX), //swerve
-
-    () -> ProcessedAxisValue(driverController, Axis.kLeftY), //forward
-
-    () -> ProcessedAxisValue(driverController, Axis.kRightX) //rotation
-  );
+  public final Drivetrain drivetrain = new Drivetrain();
   public RobotContainer() {
     setDefaultCommands();
     setBindingsDriver();
@@ -49,7 +43,15 @@ public class RobotContainer {
   }
 
   private void setDefaultCommands() {
-    drivetrain.setDefaultCommand(new TeleopDrive(drivetrain));
+    drivetrain.setDefaultCommand(new TeleopDrive(
+      drivetrain,
+
+      () -> ProcessedAxisValue(driverController, Axis.kLeftX),
+
+      () -> ProcessedAxisValue(driverController, Axis.kLeftY),
+
+      () -> ProcessedAxisValue(driverController, Axis.kRightX)
+    ));
   } 
   private void setBindingsDriver() {}
   private void setBindingsManipulator() {}

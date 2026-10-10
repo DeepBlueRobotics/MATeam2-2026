@@ -27,7 +27,9 @@ public final class Constants {
         public static final double END_TIMER = 2;
     }
     public static final class DrivetrainC{
-        public static final double MOTOR_SLOWDOWN = 0.4;
+        public static final double DEAD_BAND_VALUE = 2.0;
+        public static final double MOTOR_SLOWDOWN = 0.7;
+        public static final double BABY_MODE_SLOWDOWN = 0.5;
         public static final int FRONT_LEFT_MOTOR_ID = 1;
         public static final int FRONT_RIGHT_MOTOR_ID = 2;
         public static final int BACK_LEFT_MOTOR_ID = 3;

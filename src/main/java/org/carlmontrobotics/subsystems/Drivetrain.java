@@ -24,20 +24,15 @@ public class Drivetrain extends SubsystemBase {
   SparkBase frontRightMotor;
   SparkBase backLeftMotor;
   SparkBase backRightMotor;
-  DoubleSupplier forward;
-  DoubleSupplier swerve;
-  DoubleSupplier rotation;
-  public Drivetrain(DoubleSupplier swerve, DoubleSupplier forward, DoubleSupplier rotation) {
-    this.forward = forward;
-    this.swerve = swerve;
-    this.rotation = rotation;
+  Boolean babyMode = false;
+  public Drivetrain() {
     frontLeftMotor = MotorControllerFactory.createSpark(DrivetrainC.FRONT_LEFT_MOTOR_ID, MotorConfig.NEO);
     frontRightMotor = MotorControllerFactory.createSpark(DrivetrainC.FRONT_RIGHT_MOTOR_ID, MotorConfig.NEO);
     backLeftMotor = MotorControllerFactory.createSpark(DrivetrainC.BACK_LEFT_MOTOR_ID, MotorConfig.NEO);
     backRightMotor = MotorControllerFactory.createSpark(DrivetrainC.BACK_RIGHT_MOTOR_ID, MotorConfig.NEO);
     mecanumDrive = new MecanumDrive(
       frontLeftMotor::set, 
-      backLeftMotor::set, 
+      backLeftMotor::set , 
       frontRightMotor::set, 
       backRightMotor::set
     );
@@ -54,10 +49,18 @@ public void oldMecanumDrive(double forward, double strafe, double rotation){
     backRightMotor.set(MathUtil.clamp(bottomRightSpeed, -1.0, 1.0) * DrivetrainC.MOTOR_SLOWDOWN);
   }
 
-  public void mecanumDriveCartesian(){
-    mecanumDrive.driveCartesian(swerve.getAsDouble(), forward.getAsDouble(), rotation.getAsDouble());
+  public void mecanumDriveCartesian(double forward, double strafe, double rotate){
+    mecanumDrive.driveCartesian(forward, strafe, rotate);
+    // MathUtil.applyDeadband(forward.getAsDouble() * DrivetrainC.MOTOR_SLOWDOWN, DrivetrainC.DEAD_BAND_VALUE), 
+    // MathUtil.applyDeadband(swerve.getAsDouble() * DrivetrainC.MOTOR_SLOWDOWN,DrivetrainC.DEAD_BAND_VALUE),
+    // MathUtil.applyDeadband(rotation.getAsDouble() * DrivetrainC.MOTOR_SLOWDOWN, DrivetrainC.DEAD_BAND_VALUE));
   }
-
+  public void toggleBabyMode(){
+    babyMode = !babyMode;
+  }
+  public Boolean getBabyMode(){
+    return babyMode;
+  }
   @Override
   public void periodic() {
     // This method will be called once per scheduler run

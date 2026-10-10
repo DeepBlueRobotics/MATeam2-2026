@@ -5,15 +5,23 @@
 package org.carlmontrobotics.commands;
 import java.util.function.DoubleSupplier;
 
+import org.carlmontrobotics.Constants.DrivetrainC;
 import org.carlmontrobotics.subsystems.Drivetrain;
 
+import edu.wpi.first.math.MathUtil;
 import edu.wpi.first.wpilibj2.command.Command;
 
 /* You should consider using the more terse Command factories API instead https://docs.wpilib.org/en/stable/docs/software/commandbased/organizing-command-based.html#defining-commands */
 public class TeleopDrive extends Command {
   /*Creates a new TeleopDrive*/
   Drivetrain drivetrain;
-  public TeleopDrive(Drivetrain drivetrain) {
+  DoubleSupplier forward;
+  DoubleSupplier swerve;
+  DoubleSupplier rotation;
+  public TeleopDrive(Drivetrain drivetrain, DoubleSupplier forward, DoubleSupplier swerve, DoubleSupplier rotation) {
+    this.forward = forward;
+    this.swerve = swerve;
+    this.rotation = rotation;
     this.drivetrain = drivetrain;
     // Use addRequirements() here to declare subsystem dependencies.
     addRequirements(drivetrain);
@@ -26,7 +34,17 @@ public class TeleopDrive extends Command {
   // Called every time the scheduler runs while the command is scheduled.
   @Override
   public void execute() {
-    drivetrain.mecanumDriveCartesian();
+    if(drivetrain.getBabyMode()){ 
+      drivetrain.mecanumDriveCartesian(
+        MathUtil.applyDeadband(forward.getAsDouble() * DrivetrainC.BABY_MODE_SLOWDOWN, DrivetrainC.DEAD_BAND_VALUE), 
+        MathUtil.applyDeadband(swerve.getAsDouble() * DrivetrainC.BABY_MODE_SLOWDOWN,DrivetrainC.DEAD_BAND_VALUE),
+        MathUtil.applyDeadband(rotation.getAsDouble() * DrivetrainC.BABY_MODE_SLOWDOWN, DrivetrainC.DEAD_BAND_VALUE));
+    } else {
+      drivetrain.mecanumDriveCartesian(
+        MathUtil.applyDeadband(forward.getAsDouble() * DrivetrainC.MOTOR_SLOWDOWN, DrivetrainC.DEAD_BAND_VALUE), 
+        MathUtil.applyDeadband(swerve.getAsDouble() * DrivetrainC.MOTOR_SLOWDOWN,DrivetrainC.DEAD_BAND_VALUE),
+        MathUtil.applyDeadband(rotation.getAsDouble() * DrivetrainC.MOTOR_SLOWDOWN, DrivetrainC.DEAD_BAND_VALUE));
+    }
   }
 
   // Called once the command ends or is interrupted.
