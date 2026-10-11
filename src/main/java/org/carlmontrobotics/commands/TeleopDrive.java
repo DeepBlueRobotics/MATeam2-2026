@@ -3,6 +3,7 @@
 // the WPILib BSD license file in the root directory of this project.
 
 package org.carlmontrobotics.commands;
+import java.util.function.BooleanSupplier;
 import java.util.function.DoubleSupplier;
 
 import org.carlmontrobotics.Constants.DrivetrainC;
@@ -18,11 +19,13 @@ public class TeleopDrive extends Command {
   DoubleSupplier forward;
   DoubleSupplier swerve;
   DoubleSupplier rotation;
-  public TeleopDrive(Drivetrain drivetrain, DoubleSupplier forward, DoubleSupplier swerve, DoubleSupplier rotation) {
+  BooleanSupplier babyMode;
+  public TeleopDrive(Drivetrain drivetrain, DoubleSupplier forward, DoubleSupplier swerve, DoubleSupplier rotation, BooleanSupplier babyMode) {
     this.forward = forward;
     this.swerve = swerve;
     this.rotation = rotation;
     this.drivetrain = drivetrain;
+    this.babyMode = babyMode;
     // Use addRequirements() here to declare subsystem dependencies.
     addRequirements(drivetrain);
   }
@@ -34,7 +37,7 @@ public class TeleopDrive extends Command {
   // Called every time the scheduler runs while the command is scheduled.
   @Override
   public void execute() {
-    if(drivetrain.getBabyMode()){ 
+    if(babyMode.getAsBoolean()){ 
       drivetrain.mecanumDriveCartesian(
         MathUtil.applyDeadband(forward.getAsDouble() * DrivetrainC.BABY_MODE_SLOWDOWN, DrivetrainC.DEAD_BAND_VALUE), 
         MathUtil.applyDeadband(swerve.getAsDouble() * DrivetrainC.BABY_MODE_SLOWDOWN,DrivetrainC.DEAD_BAND_VALUE),

@@ -13,6 +13,9 @@ import org.carlmontrobotics.lib199.MotorConfig;
 import org.carlmontrobotics.lib199.MotorControllerFactory;
 
 import com.revrobotics.spark.SparkBase;
+import com.revrobotics.spark.config.SparkBaseConfig;
+import com.revrobotics.spark.config.SparkBaseConfig.IdleMode;
+
 import edu.wpi.first.math.MathUtil;
 
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
@@ -24,12 +27,17 @@ public class Drivetrain extends SubsystemBase {
   SparkBase frontRightMotor;
   SparkBase backLeftMotor;
   SparkBase backRightMotor;
+  private SparkBaseConfig frontLeftConfig;
+  private SparkBaseConfig frontRightConfig;
+  private SparkBaseConfig backLeftConfig;
+  private SparkBaseConfig backRightConfig;
   Boolean babyMode = false;
   public Drivetrain() {
-    frontLeftMotor = MotorControllerFactory.createSpark(DrivetrainC.FRONT_LEFT_MOTOR_ID, MotorConfig.NEO);
-    frontRightMotor = MotorControllerFactory.createSpark(DrivetrainC.FRONT_RIGHT_MOTOR_ID, MotorConfig.NEO);
-    backLeftMotor = MotorControllerFactory.createSpark(DrivetrainC.BACK_LEFT_MOTOR_ID, MotorConfig.NEO);
-    backRightMotor = MotorControllerFactory.createSpark(DrivetrainC.BACK_RIGHT_MOTOR_ID, MotorConfig.NEO);
+    configureMotors();
+    frontLeftMotor = MotorControllerFactory.createSpark(DrivetrainC.FRONT_LEFT_MOTOR_ID, MotorConfig.NEO, frontLeftConfig);
+    frontRightMotor = MotorControllerFactory.createSpark(DrivetrainC.FRONT_RIGHT_MOTOR_ID, MotorConfig.NEO, frontRightConfig);
+    backLeftMotor = MotorControllerFactory.createSpark(DrivetrainC.BACK_LEFT_MOTOR_ID, MotorConfig.NEO, backLeftConfig);
+    backRightMotor = MotorControllerFactory.createSpark(DrivetrainC.BACK_RIGHT_MOTOR_ID, MotorConfig.NEO, backRightConfig);
     mecanumDrive = new MecanumDrive(
       frontLeftMotor::set, 
       backLeftMotor::set , 
@@ -37,6 +45,23 @@ public class Drivetrain extends SubsystemBase {
       backRightMotor::set
     );
   }
+private void configureMotors(){
+  frontLeftConfig = MotorControllerFactory.sparkConfig(DrivetrainC.FRONT_LEFT_MOTOR_CONFIG);
+  frontLeftConfig.inverted(false);
+  frontLeftConfig.closedLoop.pid(DrivetrainC.kP[0], DrivetrainC.kI[0], DrivetrainC.kD[0]);
+
+  frontRightConfig = MotorControllerFactory.sparkConfig(DrivetrainC.FRONT_RIGHT_MOTOR_CONFIG);
+  frontRightConfig.inverted(false);
+  frontRightConfig.closedLoop.pid(DrivetrainC.kP[1], DrivetrainC.kI[1], DrivetrainC.kD[1]);
+
+  backLeftConfig = MotorControllerFactory.sparkConfig(DrivetrainC.BACK_LEFT_MOTOR_CONFIG);
+  backLeftConfig.inverted(false);
+  backLeftConfig.closedLoop.pid(DrivetrainC.kP[2], DrivetrainC.kI[2], DrivetrainC.kD[2]);
+
+  backRightConfig = MotorControllerFactory.sparkConfig(DrivetrainC.BACK_RIGHT_MOTOR_CONFIG);
+  backRightConfig.inverted(false);
+  backRightConfig.closedLoop.pid(DrivetrainC.kP[3], DrivetrainC.kI[3], DrivetrainC.kD[3]);
+}
 
 public void oldMecanumDrive(double forward, double strafe, double rotation){
     double topLeftSpeed = forward + strafe + rotation;
@@ -51,9 +76,6 @@ public void oldMecanumDrive(double forward, double strafe, double rotation){
 
   public void mecanumDriveCartesian(double forward, double strafe, double rotate){
     mecanumDrive.driveCartesian(forward, strafe, rotate);
-    // MathUtil.applyDeadband(forward.getAsDouble() * DrivetrainC.MOTOR_SLOWDOWN, DrivetrainC.DEAD_BAND_VALUE), 
-    // MathUtil.applyDeadband(swerve.getAsDouble() * DrivetrainC.MOTOR_SLOWDOWN,DrivetrainC.DEAD_BAND_VALUE),
-    // MathUtil.applyDeadband(rotation.getAsDouble() * DrivetrainC.MOTOR_SLOWDOWN, DrivetrainC.DEAD_BAND_VALUE));
   }
   public void toggleBabyMode(){
     babyMode = !babyMode;

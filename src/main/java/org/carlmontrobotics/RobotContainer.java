@@ -51,12 +51,14 @@ public class RobotContainer {
 
       () -> ProcessedAxisValue(driverController, Axis.kLeftY),
 
-      () -> ProcessedAxisValue(driverController, Axis.kRightX)
+      () -> ProcessedAxisValue(driverController, Axis.kRightX),
+
+      () -> drivetrain.getBabyMode()
     ));
   } 
   private void setBindingsDriver() {
     new JoystickButton(driverController, Driver.BABY_MODE_BUTTON)
-      .onTrue(new InstantCommand(drivetrain::toggleBabyMode));
+      .onChange(new InstantCommand(drivetrain::toggleBabyMode));
   }
   private void setBindingsManipulator() {}
   private void registerAutoCommands() {}
