@@ -9,6 +9,11 @@ package org.carlmontrobotics;
 // import org.carlmontrobotics.commands.*;
 import static org.carlmontrobotics.Constants.OI;
 
+import org.carlmontrobotics.Constants.OI.Driver;
+import org.carlmontrobotics.commands.ConveyorDefault;
+import org.carlmontrobotics.commands.EjectConveyor;
+import org.carlmontrobotics.subsytems.Conveyor;
+
 //controllers
 import edu.wpi.first.wpilibj.GenericHID;
 import edu.wpi.first.wpilibj.XboxController.Axis;
@@ -31,6 +36,7 @@ public class RobotContainer {
   //2. Use absolute paths from constants to reduce confusion
   public final GenericHID driverController = new GenericHID(OI.Driver.port);
   public final GenericHID manipulatorController = new GenericHID(OI.Manipulator.port);
+  public final Conveyor conveyor = new Conveyor();
 
   public RobotContainer() {
 
@@ -40,16 +46,13 @@ public class RobotContainer {
   }
 
   private void setDefaultCommands() {
-    // drivetrain.setDefaultCommand(new TeleopDrive(
-    //   drivetrain,
-    //   () -> ProcessedAxisValue(driverController, Axis.kLeftY)),
-    //   () -> ProcessedAxisValue(driverController, Axis.kLeftX)),
-    //   () -> ProcessedAxisValue(driverController, Axis.kRightX)),
-    //   () -> driverController.getRawButton(OI.Driver.slowDriveButton)
-    // ));
+    conveyor.setDefaultCommand(new ConveyorDefault(conveyor));
   }
   private void setBindingsDriver() {}
-  private void setBindingsManipulator() {}
+  private void setBindingsManipulator() {
+    new JoystickButton(driverController, Driver.CONVEYOR_EJECT_BUTTON)
+    .whileTrue(new EjectConveyor(conveyor));
+  }
 
   public Command getAutonomousCommand() {
     return Commands.print("No autonomous command configured");
