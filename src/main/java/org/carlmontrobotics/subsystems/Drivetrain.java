@@ -17,6 +17,8 @@ import com.revrobotics.spark.SparkBase.ControlType;
 import com.revrobotics.spark.SparkClosedLoopController;
 import com.revrobotics.spark.config.SparkBaseConfig;
 import com.revrobotics.spark.config.SparkBaseConfig.IdleMode;
+import com.studica.frc.AHRS;
+import com.studica.frc.AHRS.NavXComType;
 
 import edu.wpi.first.math.MathUtil;
 
@@ -38,6 +40,7 @@ public class Drivetrain extends SubsystemBase {
   private SparkClosedLoopController frontRightPIDController;
   private SparkClosedLoopController backLeftPIDController;
   private SparkClosedLoopController backRightPIDController;
+  private final AHRS gyro = new AHRS(NavXComType.kMXP_SPI);
   Boolean babyMode = false;
   Boolean PID = true;
   public Drivetrain() {
@@ -106,9 +109,9 @@ public void oldMecanumDrive(double forward, double strafe, double rotation){
   }
   public void mecanumDriveCartesian(double forward, double strafe, double rotate, boolean PID){
     if (PID){
-      mecanumDrivePID.driveCartesian(forward, strafe, rotate);
+      mecanumDrivePID.driveCartesian(forward, strafe, rotate, gyro.getRotation2d());
     } else {
-      mecanumDrive.driveCartesian(forward, strafe, rotate);
+      mecanumDrive.driveCartesian(forward, strafe, rotate, gyro.getRotation2d());
     }
   }
   public void toggleBabyMode(){
