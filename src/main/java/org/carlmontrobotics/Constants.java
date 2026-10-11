@@ -24,7 +24,7 @@ public final class Constants {
         }
         public static final class ConveyorC{
             public static final double CONVEYOR_EJECT_SPEED = 0.65;
-            public static final double CONVEYOR_LOAD_SPEED = 0.5;
+            public static final double CONVEYOR_LOAD_SPEED = 0.05;
             public static final int CONVEYOR_MOTOR_ID = 6;
             public static final int CONVEYOR_EJECT_BUTTON = Button.kA.value;
         }

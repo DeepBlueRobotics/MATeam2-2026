@@ -46,7 +46,7 @@ public class RobotContainer {
   }
 
   private void setDefaultCommands() {
-    new LoadConveyor(conveyor);
+    conveyor.setDefaultCommand(new LoadConveyor(conveyor));
   }
   private void setBindingsDriver() {}
   private void setBindingsManipulator() {
