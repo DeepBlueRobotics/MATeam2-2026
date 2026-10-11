@@ -46,21 +46,12 @@ public class RobotContainer {
   }
 
   private void setDefaultCommands() {
-    // drivetrain.setDefaultCommand(new TeleopDrive(
-    //   drivetrain,
-    //   () -> ProcessedAxisValue(driverController, Axis.kLeftY)),
-    //   () -> ProcessedAxisValue(driverController, Axis.kLeftX)),
-    //   () -> ProcessedAxisValue(driverController, Axis.kRightX)),
-    //   () -> driverController.getRawButton(OI.Driver.slowDriveButton)
-    // ));
+    new LoadConveyor(conveyor);
   }
   private void setBindingsDriver() {}
   private void setBindingsManipulator() {
     new JoystickButton(manipulatorController, ConveyorC.CONVEYOR_EJECT_BUTTON)
       .whileTrue(new EjectConveyor(conveyor));
-
-    new JoystickButton(manipulatorController, ConveyorC.CONVEYOR_LOAD_BUTTON)
-      .whileTrue(new LoadConveyor(conveyor));
   }
 
   public Command getAutonomousCommand() {
