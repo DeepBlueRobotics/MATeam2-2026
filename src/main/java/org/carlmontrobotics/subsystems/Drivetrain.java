@@ -24,6 +24,7 @@ import edu.wpi.first.wpilibj2.command.SubsystemBase;
 
 public class Drivetrain extends SubsystemBase {
   /** Creates a new Drivetrain. */
+  MecanumDrive mecanumDrivePID;
   MecanumDrive mecanumDrive;
   SparkBase frontLeftMotor;
   SparkBase frontRightMotor;
@@ -38,17 +39,24 @@ public class Drivetrain extends SubsystemBase {
   private SparkClosedLoopController backLeftPIDController;
   private SparkClosedLoopController backRightPIDController;
   Boolean babyMode = false;
+  Boolean PID = true;
   public Drivetrain() {
     configureMotors();
     frontLeftMotor = MotorControllerFactory.createSpark(DrivetrainC.FRONT_LEFT_MOTOR_ID, MotorConfig.NEO, frontLeftConfig);
     frontRightMotor = MotorControllerFactory.createSpark(DrivetrainC.FRONT_RIGHT_MOTOR_ID, MotorConfig.NEO, frontRightConfig);
     backLeftMotor = MotorControllerFactory.createSpark(DrivetrainC.BACK_LEFT_MOTOR_ID, MotorConfig.NEO, backLeftConfig);
     backRightMotor = MotorControllerFactory.createSpark(DrivetrainC.BACK_RIGHT_MOTOR_ID, MotorConfig.NEO, backRightConfig);
-    mecanumDrive = new MecanumDrive(
+    mecanumDrivePID = new MecanumDrive(
       this::setRPMFrontLeft,
       this::setRPMFrontRight,
       this::setRPMBackLeft,
       this::setRPMBackRight
+    );
+    mecanumDrive = new MecanumDrive(
+      frontLeftMotor::set,
+      frontRightMotor::set,
+      backLeftMotor::set,
+      backRightMotor::set
     );
   }
 private void configureMotors(){
@@ -96,14 +104,21 @@ public void oldMecanumDrive(double forward, double strafe, double rotation){
   public void setRPMBackRight(double setpoint){
     backRightPIDController.setSetpoint(setpoint, ControlType.kVelocity);
   }
-  public void mecanumDriveCartesian(double forward, double strafe, double rotate){
-    mecanumDrive.driveCartesian(forward, strafe, rotate);
+  public void mecanumDriveCartesian(double forward, double strafe, double rotate, boolean PID){
+    if (PID){
+      mecanumDrivePID.driveCartesian(forward, strafe, rotate);
+    } else {
+      mecanumDrive.driveCartesian(forward, strafe, rotate);
+    }
   }
   public void toggleBabyMode(){
     babyMode = !babyMode;
   }
   public Boolean getBabyMode(){
     return babyMode;
+  }
+  public Boolean getPID(){
+    return PID;
   }
   @Override
   public void periodic() {

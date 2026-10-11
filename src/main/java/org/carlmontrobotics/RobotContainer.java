@@ -44,6 +44,7 @@ public class RobotContainer {
   }
 
   private void setDefaultCommands() {
+    System.out.print("PID is " + drivetrain.getPID().toString());
     drivetrain.setDefaultCommand(new TeleopDrive(
       drivetrain,
 
@@ -53,12 +54,14 @@ public class RobotContainer {
 
       () -> ProcessedAxisValue(driverController, Axis.kRightX),
 
-      () -> drivetrain.getBabyMode()
+      () -> drivetrain.getBabyMode(),
+
+      () -> drivetrain.getPID()
     ));
   } 
   private void setBindingsDriver() {
     new JoystickButton(driverController, Driver.BABY_MODE_BUTTON)
-      .onChange(new InstantCommand(drivetrain::toggleBabyMode));
+      .whileTrue(new InstantCommand(drivetrain::toggleBabyMode));
   }
   private void setBindingsManipulator() {}
   private void registerAutoCommands() {}

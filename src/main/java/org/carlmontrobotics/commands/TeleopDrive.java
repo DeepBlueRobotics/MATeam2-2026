@@ -20,12 +20,14 @@ public class TeleopDrive extends Command {
   DoubleSupplier swerve;
   DoubleSupplier rotation;
   BooleanSupplier babyMode;
-  public TeleopDrive(Drivetrain drivetrain, DoubleSupplier forward, DoubleSupplier swerve, DoubleSupplier rotation, BooleanSupplier babyMode) {
+  BooleanSupplier PID;
+  public TeleopDrive(Drivetrain drivetrain, DoubleSupplier forward, DoubleSupplier swerve, DoubleSupplier rotation, BooleanSupplier babyMode, BooleanSupplier PID) {
     this.forward = forward;
     this.swerve = swerve;
     this.rotation = rotation;
     this.drivetrain = drivetrain;
     this.babyMode = babyMode;
+    this.PID = PID;
     // Use addRequirements() here to declare subsystem dependencies.
     addRequirements(drivetrain);
   }
@@ -41,12 +43,15 @@ public class TeleopDrive extends Command {
       drivetrain.mecanumDriveCartesian(
         MathUtil.applyDeadband(forward.getAsDouble() * DrivetrainC.BABY_MODE_SLOWDOWN, DrivetrainC.DEAD_BAND_VALUE), 
         MathUtil.applyDeadband(swerve.getAsDouble() * DrivetrainC.BABY_MODE_SLOWDOWN,DrivetrainC.DEAD_BAND_VALUE),
-        MathUtil.applyDeadband(rotation.getAsDouble() * DrivetrainC.BABY_MODE_SLOWDOWN, DrivetrainC.DEAD_BAND_VALUE));
+        MathUtil.applyDeadband(rotation.getAsDouble() * DrivetrainC.BABY_MODE_SLOWDOWN, DrivetrainC.DEAD_BAND_VALUE),
+        drivetrain.getPID());
     } else {
       drivetrain.mecanumDriveCartesian(
         MathUtil.applyDeadband(forward.getAsDouble() * DrivetrainC.MOTOR_SLOWDOWN, DrivetrainC.DEAD_BAND_VALUE), 
         MathUtil.applyDeadband(swerve.getAsDouble() * DrivetrainC.MOTOR_SLOWDOWN,DrivetrainC.DEAD_BAND_VALUE),
-        MathUtil.applyDeadband(rotation.getAsDouble() * DrivetrainC.MOTOR_SLOWDOWN, DrivetrainC.DEAD_BAND_VALUE));
+        MathUtil.applyDeadband(rotation.getAsDouble() * DrivetrainC.MOTOR_SLOWDOWN, DrivetrainC.DEAD_BAND_VALUE),
+        drivetrain.getPID()
+        );
     }
   }
 
