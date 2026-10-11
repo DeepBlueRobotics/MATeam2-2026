@@ -13,6 +13,8 @@ import org.carlmontrobotics.lib199.MotorConfig;
 import org.carlmontrobotics.lib199.MotorControllerFactory;
 
 import com.revrobotics.spark.SparkBase;
+import com.revrobotics.spark.SparkBase.ControlType;
+import com.revrobotics.spark.SparkClosedLoopController;
 import com.revrobotics.spark.config.SparkBaseConfig;
 import com.revrobotics.spark.config.SparkBaseConfig.IdleMode;
 
@@ -31,6 +33,10 @@ public class Drivetrain extends SubsystemBase {
   private SparkBaseConfig frontRightConfig;
   private SparkBaseConfig backLeftConfig;
   private SparkBaseConfig backRightConfig;
+  private SparkClosedLoopController frontLeftPIDController;
+  private SparkClosedLoopController frontRightPIDController;
+  private SparkClosedLoopController backLeftPIDController;
+  private SparkClosedLoopController backRightPIDController;
   Boolean babyMode = false;
   public Drivetrain() {
     configureMotors();
@@ -39,10 +45,10 @@ public class Drivetrain extends SubsystemBase {
     backLeftMotor = MotorControllerFactory.createSpark(DrivetrainC.BACK_LEFT_MOTOR_ID, MotorConfig.NEO, backLeftConfig);
     backRightMotor = MotorControllerFactory.createSpark(DrivetrainC.BACK_RIGHT_MOTOR_ID, MotorConfig.NEO, backRightConfig);
     mecanumDrive = new MecanumDrive(
-      frontLeftMotor::set, 
-      backLeftMotor::set , 
-      frontRightMotor::set, 
-      backRightMotor::set
+      this::setRPMFrontLeft,
+      this::setRPMFrontRight,
+      this::setRPMBackLeft,
+      this::setRPMBackRight
     );
   }
 private void configureMotors(){
@@ -61,6 +67,11 @@ private void configureMotors(){
   backRightConfig = MotorControllerFactory.sparkConfig(DrivetrainC.BACK_RIGHT_MOTOR_CONFIG);
   backRightConfig.inverted(false);
   backRightConfig.closedLoop.pid(DrivetrainC.kP[3], DrivetrainC.kI[3], DrivetrainC.kD[3]);
+
+  frontLeftPIDController = frontLeftMotor.getClosedLoopController();
+  frontRightPIDController = frontRightMotor.getClosedLoopController();
+  backLeftPIDController = backRightMotor.getClosedLoopController();
+  backRightPIDController = backRightMotor.getClosedLoopController();
 }
 
 public void oldMecanumDrive(double forward, double strafe, double rotation){
@@ -73,7 +84,18 @@ public void oldMecanumDrive(double forward, double strafe, double rotation){
     backLeftMotor.set(MathUtil.clamp(bottomLeftSpeed, -1.0, 1.0) * DrivetrainC.MOTOR_SLOWDOWN);
     backRightMotor.set(MathUtil.clamp(bottomRightSpeed, -1.0, 1.0) * DrivetrainC.MOTOR_SLOWDOWN);
   }
-
+  public void setRPMFrontLeft(double setpoint){
+    frontLeftPIDController.setSetpoint(setpoint, ControlType.kVelocity);
+  }
+  public void setRPMFrontRight(double setpoint){
+    frontRightPIDController.setSetpoint(setpoint, ControlType.kVelocity);
+  }
+  public void setRPMBackLeft(double setpoint){
+    backLeftPIDController.setSetpoint(setpoint, ControlType.kVelocity);
+  }
+  public void setRPMBackRight(double setpoint){
+    backRightPIDController.setSetpoint(setpoint, ControlType.kVelocity);
+  }
   public void mecanumDriveCartesian(double forward, double strafe, double rotate){
     mecanumDrive.driveCartesian(forward, strafe, rotate);
   }
