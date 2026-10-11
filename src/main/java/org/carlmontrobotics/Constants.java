@@ -22,9 +22,6 @@ public final class Constants {
             public static final int port = 0;
             public static final int CONVEYOR_EJECT_BUTTON = Button.kA.value;
         }
-        public static final class Manipulator {
-            public static final int port = 1;
-        }
     }
     public static final class ConveyorC {
         public static final MotorConfig CONVEYOR_MOTOR_TYPE = MotorConfig.NEO;

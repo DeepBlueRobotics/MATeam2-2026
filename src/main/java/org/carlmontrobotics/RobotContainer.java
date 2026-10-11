@@ -35,21 +35,18 @@ public class RobotContainer {
   //1. using GenericHID allows us to use different kinds of controllers
   //2. Use absolute paths from constants to reduce confusion
   public final GenericHID driverController = new GenericHID(OI.Driver.port);
-  public final GenericHID manipulatorController = new GenericHID(OI.Manipulator.port);
   public final Conveyor conveyor = new Conveyor();
 
   public RobotContainer() {
 
     setDefaultCommands();
     setBindingsDriver();
-    setBindingsManipulator();
   }
 
   private void setDefaultCommands() {
     conveyor.setDefaultCommand(new ConveyorDefault(conveyor));
   }
-  private void setBindingsDriver() {}
-  private void setBindingsManipulator() {
+  private void setBindingsDriver() {
     new JoystickButton(driverController, Driver.CONVEYOR_EJECT_BUTTON)
     .whileTrue(new EjectConveyor(conveyor));
   }
