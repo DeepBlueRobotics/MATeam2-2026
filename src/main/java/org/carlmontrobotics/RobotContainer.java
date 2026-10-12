@@ -61,7 +61,7 @@ public class RobotContainer {
   } 
   private void setBindingsDriver() {
     new JoystickButton(driverController, Driver.BABY_MODE_BUTTON)
-      .whileTrue(new InstantCommand(drivetrain::toggleBabyMode));
+      .onChange(new InstantCommand(drivetrain::toggleBabyMode));
   }
   private void setBindingsManipulator() {}
   private void registerAutoCommands() {}
