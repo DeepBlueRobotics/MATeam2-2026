@@ -41,14 +41,15 @@ public class Drivetrain extends SubsystemBase {
   private SparkClosedLoopController backLeftPIDController;
   private SparkClosedLoopController backRightPIDController;
   private final AHRS gyro = new AHRS(NavXComType.kMXP_SPI);
+  Boolean slowDrive = false;
   Boolean babyMode = false;
   Boolean PID = true;
   public Drivetrain() {
     configureMotors();
-    frontLeftMotor = MotorControllerFactory.createSpark(DrivetrainC.FRONT_LEFT_MOTOR_ID, MotorConfig.NEO, frontLeftConfig);
-    frontRightMotor = MotorControllerFactory.createSpark(DrivetrainC.FRONT_RIGHT_MOTOR_ID, MotorConfig.NEO, frontRightConfig);
-    backLeftMotor = MotorControllerFactory.createSpark(DrivetrainC.BACK_LEFT_MOTOR_ID, MotorConfig.NEO, backLeftConfig);
-    backRightMotor = MotorControllerFactory.createSpark(DrivetrainC.BACK_RIGHT_MOTOR_ID, MotorConfig.NEO, backRightConfig);
+    frontLeftMotor = MotorControllerFactory.createSpark(DrivetrainC.FRONT_LEFT_ID, DrivetrainC.FRONT_LEFT_TYPE, frontLeftConfig);
+    frontRightMotor = MotorControllerFactory.createSpark(DrivetrainC.FRONT_RIGHT_ID, DrivetrainC.FRONT_RIGHT_TYPE, frontRightConfig);
+    backLeftMotor = MotorControllerFactory.createSpark(DrivetrainC.BACK_LEFT_ID, DrivetrainC.BACK_LEFT_TYPE, backLeftConfig);
+    backRightMotor = MotorControllerFactory.createSpark(DrivetrainC.BACK_RIGHT_ID, DrivetrainC.BACK_RIGHT_TYPE, backRightConfig);
     mecanumDrivePID = new MecanumDrive(
       this::setRPMFrontLeft,
       this::setRPMFrontRight,
@@ -62,38 +63,38 @@ public class Drivetrain extends SubsystemBase {
       backRightMotor::set
     );
   }
-private void configureMotors(){
-  frontLeftConfig = MotorControllerFactory.sparkConfig(DrivetrainC.FRONT_LEFT_MOTOR_CONFIG);
-  frontLeftConfig.inverted(false);
-  frontLeftConfig.closedLoop.pid(DrivetrainC.kP[0], DrivetrainC.kI[0], DrivetrainC.kD[0]);
+  private void configureMotors(){
+    //TODO: check if inverting certain motors is beneficial
+    frontLeftConfig = MotorControllerFactory.sparkConfig(DrivetrainC.FRONT_LEFT_TYPE);
+    frontLeftConfig.inverted(false);
+    frontLeftConfig.closedLoop.pid(DrivetrainC.kP_FRONT_LEFT, DrivetrainC.kI_FRONT_LEFT, DrivetrainC.kD_FRONT_LEFT);
 
-  frontRightConfig = MotorControllerFactory.sparkConfig(DrivetrainC.FRONT_RIGHT_MOTOR_CONFIG);
-  frontRightConfig.inverted(false);
-  frontRightConfig.closedLoop.pid(DrivetrainC.kP[1], DrivetrainC.kI[1], DrivetrainC.kD[1]);
+    frontRightConfig = MotorControllerFactory.sparkConfig(DrivetrainC.FRONT_RIGHT_TYPE);
+    frontRightConfig.inverted(false);
+    frontRightConfig.closedLoop.pid(DrivetrainC.kP_FRONT_RIGHT, DrivetrainC.kI_FRONT_RIGHT, DrivetrainC.kD_FRONT_RIGHT);
 
-  backLeftConfig = MotorControllerFactory.sparkConfig(DrivetrainC.BACK_LEFT_MOTOR_CONFIG);
-  backLeftConfig.inverted(false);
-  backLeftConfig.closedLoop.pid(DrivetrainC.kP[2], DrivetrainC.kI[2], DrivetrainC.kD[2]);
+    backLeftConfig = MotorControllerFactory.sparkConfig(DrivetrainC.BACK_LEFT_TYPE);
+    backLeftConfig.inverted(false);
+    backLeftConfig.closedLoop.pid(DrivetrainC.kP_BACK_LEFT, DrivetrainC.kI_BACK_LEFT, DrivetrainC.kD_BACK_LEFT);
 
-  backRightConfig = MotorControllerFactory.sparkConfig(DrivetrainC.BACK_RIGHT_MOTOR_CONFIG);
-  backRightConfig.inverted(false);
-  backRightConfig.closedLoop.pid(DrivetrainC.kP[3], DrivetrainC.kI[3], DrivetrainC.kD[3]);
+    backRightConfig = MotorControllerFactory.sparkConfig(DrivetrainC.BACK_RIGHT_TYPE);
+    backRightConfig.inverted(false);
+    backRightConfig.closedLoop.pid(DrivetrainC.kP_BACK_RIGHT, DrivetrainC.kI_BACK_RIGHT, DrivetrainC.kD_BACK_RIGHT);
 
-  frontLeftPIDController = frontLeftMotor.getClosedLoopController();
-  frontRightPIDController = frontRightMotor.getClosedLoopController();
-  backLeftPIDController = backRightMotor.getClosedLoopController();
-  backRightPIDController = backRightMotor.getClosedLoopController();
-}
-
-public void oldMecanumDrive(double forward, double strafe, double rotation){
-    double topLeftSpeed = forward + strafe + rotation;
-    double topRightSpeed = forward - strafe - rotation;
-    double bottomLeftSpeed = forward - strafe + rotation;
-    double bottomRightSpeed = forward + strafe - rotation;
-    frontLeftMotor.set(MathUtil.clamp(topLeftSpeed, -1.0, 1.0) * DrivetrainC.MOTOR_SLOWDOWN);
-    frontRightMotor.set(MathUtil.clamp(topRightSpeed, -1.0, 1.0) * DrivetrainC.MOTOR_SLOWDOWN);
-    backLeftMotor.set(MathUtil.clamp(bottomLeftSpeed, -1.0, 1.0) * DrivetrainC.MOTOR_SLOWDOWN);
-    backRightMotor.set(MathUtil.clamp(bottomRightSpeed, -1.0, 1.0) * DrivetrainC.MOTOR_SLOWDOWN);
+    frontLeftPIDController = frontLeftMotor.getClosedLoopController();
+    frontRightPIDController = frontRightMotor.getClosedLoopController();
+    backLeftPIDController = backRightMotor.getClosedLoopController();
+    backRightPIDController = backRightMotor.getClosedLoopController();
+  }
+  public void oldMecanumDrive(double forward, double strafe, double rotation){
+      double topLeftSpeed = forward + strafe + rotation;
+      double topRightSpeed = forward - strafe - rotation;
+      double bottomLeftSpeed = forward - strafe + rotation;
+      double bottomRightSpeed = forward + strafe - rotation;
+      frontLeftMotor.set(MathUtil.clamp(topLeftSpeed, -1.0, 1.0) * DrivetrainC.MOTOR_SLOWDOWN);
+      frontRightMotor.set(MathUtil.clamp(topRightSpeed, -1.0, 1.0) * DrivetrainC.MOTOR_SLOWDOWN);
+      backLeftMotor.set(MathUtil.clamp(bottomLeftSpeed, -1.0, 1.0) * DrivetrainC.MOTOR_SLOWDOWN);
+      backRightMotor.set(MathUtil.clamp(bottomRightSpeed, -1.0, 1.0) * DrivetrainC.MOTOR_SLOWDOWN);
   }
   public void setRPMFrontLeft(double setpoint){
     frontLeftPIDController.setSetpoint(setpoint, ControlType.kVelocity);
@@ -107,21 +108,38 @@ public void oldMecanumDrive(double forward, double strafe, double rotation){
   public void setRPMBackRight(double setpoint){
     backRightPIDController.setSetpoint(setpoint, ControlType.kVelocity);
   }
-  public void mecanumDriveCartesian(double forward, double strafe, double rotate, boolean PID){
-    if (PID){
+  public void mecanumDriveCartesian(double forward, double strafe, double rotate){
+    if (babyMode) {
+      forward = forward * DrivetrainC.BABY_MODE_SLOWDOWN;
+      strafe = strafe * DrivetrainC.BABY_MODE_SLOWDOWN;
+      rotate = rotate * DrivetrainC.BABY_MODE_SLOWDOWN;
+    }
+    if (slowDrive) {
+      forward = forward * DrivetrainC.SLOW_DRIVE_SLOWDOWN;
+      strafe = strafe * DrivetrainC.SLOW_DRIVE_SLOWDOWN;
+      rotate = rotate * DrivetrainC.SLOW_DRIVE_SLOWDOWN;
+    } else {
+      forward = forward * DrivetrainC.MOTOR_SLOWDOWN;
+      strafe = strafe * DrivetrainC.MOTOR_SLOWDOWN;
+      rotate = rotate * DrivetrainC.MOTOR_SLOWDOWN;
+    }
+    if (PID) {
       mecanumDrivePID.driveCartesian(forward, strafe, rotate, gyro.getRotation2d());
     } else {
       mecanumDrive.driveCartesian(forward, strafe, rotate, gyro.getRotation2d());
     }
   }
-  public void toggleBabyMode(){
-    babyMode = !babyMode;
+  public void toggleSlowDrive(){
+    slowDrive = !slowDrive;
   }
-  public Boolean getBabyMode(){
-    return babyMode;
+  public Boolean getSlowDrive(){
+    return slowDrive;
   }
   public Boolean getPID(){
     return PID;
+  }
+  public Boolean getBabyMode(){
+    return babyMode;
   }
   @Override
   public void periodic() {

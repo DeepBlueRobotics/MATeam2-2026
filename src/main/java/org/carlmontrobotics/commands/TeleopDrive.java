@@ -19,15 +19,11 @@ public class TeleopDrive extends Command {
   DoubleSupplier forward;
   DoubleSupplier swerve;
   DoubleSupplier rotation;
-  BooleanSupplier babyMode;
-  BooleanSupplier PID;
-  public TeleopDrive(Drivetrain drivetrain, DoubleSupplier forward, DoubleSupplier swerve, DoubleSupplier rotation, BooleanSupplier babyMode, BooleanSupplier PID) {
+  public TeleopDrive(Drivetrain drivetrain, DoubleSupplier forward, DoubleSupplier swerve, DoubleSupplier rotation) {
     this.forward = forward;
     this.swerve = swerve;
     this.rotation = rotation;
     this.drivetrain = drivetrain;
-    this.babyMode = babyMode;
-    this.PID = PID;
     // Use addRequirements() here to declare subsystem dependencies.
     addRequirements(drivetrain);
   }
@@ -39,20 +35,10 @@ public class TeleopDrive extends Command {
   // Called every time the scheduler runs while the command is scheduled.
   @Override
   public void execute() {
-    if(babyMode.getAsBoolean()){ 
       drivetrain.mecanumDriveCartesian(
-        MathUtil.applyDeadband(forward.getAsDouble() * DrivetrainC.BABY_MODE_SLOWDOWN, DrivetrainC.DEAD_BAND_VALUE), 
-        MathUtil.applyDeadband(swerve.getAsDouble() * DrivetrainC.BABY_MODE_SLOWDOWN,DrivetrainC.DEAD_BAND_VALUE),
-        MathUtil.applyDeadband(rotation.getAsDouble() * DrivetrainC.BABY_MODE_SLOWDOWN, DrivetrainC.DEAD_BAND_VALUE),
-        drivetrain.getPID());
-    } else {
-      drivetrain.mecanumDriveCartesian(
-        MathUtil.applyDeadband(forward.getAsDouble() * DrivetrainC.MOTOR_SLOWDOWN, DrivetrainC.DEAD_BAND_VALUE), 
-        MathUtil.applyDeadband(swerve.getAsDouble() * DrivetrainC.MOTOR_SLOWDOWN,DrivetrainC.DEAD_BAND_VALUE),
-        MathUtil.applyDeadband(rotation.getAsDouble() * DrivetrainC.MOTOR_SLOWDOWN, DrivetrainC.DEAD_BAND_VALUE),
-        drivetrain.getPID()
-        );
-    }
+        MathUtil.applyDeadband(forward.getAsDouble(), DrivetrainC.DEAD_BAND_VALUE), 
+        MathUtil.applyDeadband(swerve.getAsDouble(),DrivetrainC.DEAD_BAND_VALUE),
+        MathUtil.applyDeadband(rotation.getAsDouble(), DrivetrainC.DEAD_BAND_VALUE));
   }
 
   // Called once the command ends or is interrupted.

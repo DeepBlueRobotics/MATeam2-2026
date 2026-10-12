@@ -41,27 +41,24 @@ public class RobotContainer {
     setBindingsDriver();
     setBindingsManipulator();
     registerAutoCommands();
+    //for convinence of debugging and 'why is this thing so slow'
+    SmartDashboard.putBoolean("Baby Mode", drivetrain.getBabyMode());
+    SmartDashboard.putBoolean("PID", drivetrain.getPID());
   }
 
   private void setDefaultCommands() {
-    System.out.print("PID is " + drivetrain.getPID().toString());
     drivetrain.setDefaultCommand(new TeleopDrive(
       drivetrain,
-
       () -> ProcessedAxisValue(driverController, Axis.kLeftX),
 
       () -> ProcessedAxisValue(driverController, Axis.kLeftY),
 
-      () -> ProcessedAxisValue(driverController, Axis.kRightX),
-
-      () -> drivetrain.getBabyMode(),
-
-      () -> drivetrain.getPID()
+      () -> ProcessedAxisValue(driverController, Axis.kRightX)
     ));
   } 
   private void setBindingsDriver() {
-    new JoystickButton(driverController, Driver.BABY_MODE_BUTTON)
-      .onChange(new InstantCommand(drivetrain::toggleBabyMode));
+    new JoystickButton(driverController, Driver.SLOW_DRIVE_BUTTON)
+      .onChange(new InstantCommand(drivetrain::toggleSlowDrive));
   }
   private void setBindingsManipulator() {}
   private void registerAutoCommands() {}

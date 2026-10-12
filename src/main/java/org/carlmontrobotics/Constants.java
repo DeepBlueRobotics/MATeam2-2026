@@ -20,7 +20,7 @@ public final class Constants {
     public static final class OI {
         public static final class Driver {
             public static final int port = 0;
-            public static final int BABY_MODE_BUTTON = Button.kRightBumper.value;
+            public static final int SLOW_DRIVE_BUTTON = Button.kRightBumper.value;
         }
         public static final class Manipulator {
             public static final int port = 1;
@@ -32,19 +32,34 @@ public final class Constants {
     public static final class DrivetrainC{
         //TODO: test values and see if changes are needed
         public static final double DEAD_BAND_VALUE = 2.0;
-        public static final double MOTOR_SLOWDOWN = 0.9;
-        public static final double BABY_MODE_SLOWDOWN = 0.4;
-        //FrontLeft, FrontRight, BackLeft, BackRight
-        public static final double[] kP = {0,0,0,0};
-        public static final double[] kI = {0,0,0,0};
-        public static final double[] kD = {0,0,0,0};
-        public static final int FRONT_LEFT_MOTOR_ID = 1;
-        public static final int FRONT_RIGHT_MOTOR_ID = 2;
-        public static final int BACK_LEFT_MOTOR_ID = 3;
-        public static final int BACK_RIGHT_MOTOR_ID = 4;
-        public static final MotorConfig FRONT_LEFT_MOTOR_CONFIG = MotorConfig.NEO;
-        public static final MotorConfig FRONT_RIGHT_MOTOR_CONFIG = MotorConfig.NEO;
-        public static final MotorConfig BACK_LEFT_MOTOR_CONFIG = MotorConfig.NEO;
-        public static final MotorConfig BACK_RIGHT_MOTOR_CONFIG = MotorConfig.NEO;
+        public static final double MOTOR_SLOWDOWN = 0.9; //percentage speed
+        public static final double SLOW_DRIVE_SLOWDOWN = 0.4; //percentage of speed
+        public static final double BABY_MODE_SLOWDOWN = 0.2; //percentage of speed
+        //motor ids
+        public static final int FRONT_LEFT_ID = 1;
+        public static final int FRONT_RIGHT_ID = 2;
+        public static final int BACK_LEFT_ID = 3;
+        public static final int BACK_RIGHT_ID = 4;
+        //front left pid
+        public static final double kP_FRONT_LEFT = 0.0;
+        public static final double kI_FRONT_LEFT = 0.0;
+        public static final double kD_FRONT_LEFT = 0.0;
+        //front right pid
+        public static final double kP_FRONT_RIGHT = 0.0;
+        public static final double kI_FRONT_RIGHT = 0.0;
+        public static final double kD_FRONT_RIGHT = 0.0;
+        //back left pid
+        public static final double kP_BACK_LEFT = 0.0;
+        public static final double kI_BACK_LEFT = 0.0;
+        public static final double kD_BACK_LEFT = 0.0;
+        //back right pid
+        public static final double kP_BACK_RIGHT = 0.0;
+        public static final double kI_BACK_RIGHT = 0.0;
+        public static final double kD_BACK_RIGHT = 0.0;
+        //motor configs that will probably not change
+        public static final MotorConfig FRONT_LEFT_TYPE = MotorConfig.NEO;
+        public static final MotorConfig FRONT_RIGHT_TYPE = MotorConfig.NEO;
+        public static final MotorConfig BACK_LEFT_TYPE = MotorConfig.NEO;
+        public static final MotorConfig BACK_RIGHT_TYPE = MotorConfig.NEO;
     }
 }
