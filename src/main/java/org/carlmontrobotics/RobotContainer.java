@@ -35,7 +35,7 @@ public class RobotContainer {
   //2. Use absolute paths from constants to reduce confusion
   public final GenericHID driverController = new GenericHID(OI.Driver.port);
   public final GenericHID manipulatorController = new GenericHID(OI.Manipulator.port);
-  public final Drivetrain drivetrain = new Drivetrain(false, true);
+  public final Drivetrain drivetrain = new Drivetrain();
   public RobotContainer() {
     setDefaultCommands();
     setBindingsDriver();

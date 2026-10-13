@@ -41,9 +41,9 @@ public class Drivetrain extends SubsystemBase {
   private SparkClosedLoopController backLeftPIDController;
   private SparkClosedLoopController backRightPIDController;
   private final AHRS gyro = new AHRS(NavXComType.kMXP_SPI);
-  Boolean babyMode;
-  Boolean PID;
-  public Drivetrain(Boolean babyMode, Boolean PID) {
+  Boolean babyMode = false;
+  Boolean PID = true;
+  public Drivetrain() {
     configureMotors();
     frontLeftMotor = MotorControllerFactory.createSpark(DrivetrainC.FRONT_LEFT_ID, DrivetrainC.FRONT_LEFT_TYPE, frontLeftConfig);
     frontRightMotor = MotorControllerFactory.createSpark(DrivetrainC.FRONT_RIGHT_ID, DrivetrainC.FRONT_RIGHT_TYPE, frontRightConfig);
