@@ -41,9 +41,9 @@ public class Drivetrain extends SubsystemBase {
   private SparkClosedLoopController backLeftPIDController;
   private SparkClosedLoopController backRightPIDController;
   private final AHRS gyro = new AHRS(NavXComType.kMXP_SPI);
-  Boolean babyMode = false;
-  Boolean PID = true;
-  public Drivetrain() {
+  Boolean babyMode;
+  Boolean PID;
+  public Drivetrain(Boolean babyMode, Boolean PID) {
     configureMotors();
     frontLeftMotor = MotorControllerFactory.createSpark(DrivetrainC.FRONT_LEFT_ID, DrivetrainC.FRONT_LEFT_TYPE, frontLeftConfig);
     frontRightMotor = MotorControllerFactory.createSpark(DrivetrainC.FRONT_RIGHT_ID, DrivetrainC.FRONT_RIGHT_TYPE, frontRightConfig);
@@ -107,25 +107,25 @@ public class Drivetrain extends SubsystemBase {
   public void setRPMBackRight(double setpoint){
     backRightPIDController.setSetpoint(setpoint, ControlType.kVelocity);
   }
-  public void mecanumDriveCartesian(double forward, double strafe, double rotate, Boolean slowDrive){
+  public void mecanumDriveCartesian(double forward, double swerve, double rotate, Boolean slowDrive){
     if (babyMode) {
       forward = forward * DrivetrainC.BABY_MODE_SLOWDOWN;
-      strafe = strafe * DrivetrainC.BABY_MODE_SLOWDOWN;
+      swerve = swerve * DrivetrainC.BABY_MODE_SLOWDOWN;
       rotate = rotate * DrivetrainC.BABY_MODE_SLOWDOWN;
+    } else {
+      forward = forward * DrivetrainC.MOTOR_SLOWDOWN;
+      swerve = swerve * DrivetrainC.MOTOR_SLOWDOWN;
+      rotate = rotate * DrivetrainC.MOTOR_SLOWDOWN;
     }
     if (slowDrive) {
       forward = forward * DrivetrainC.SLOW_DRIVE_SLOWDOWN;
-      strafe = strafe * DrivetrainC.SLOW_DRIVE_SLOWDOWN;
+      swerve = swerve * DrivetrainC.SLOW_DRIVE_SLOWDOWN;
       rotate = rotate * DrivetrainC.SLOW_DRIVE_SLOWDOWN;
-    } else {
-      forward = forward * DrivetrainC.MOTOR_SLOWDOWN;
-      strafe = strafe * DrivetrainC.MOTOR_SLOWDOWN;
-      rotate = rotate * DrivetrainC.MOTOR_SLOWDOWN;
     }
     if (PID) {
-      mecanumDrivePID.driveCartesian(forward, strafe, rotate, gyro.getRotation2d());
+      mecanumDrivePID.driveCartesian(forward, swerve, rotate, gyro.getRotation2d());
     } else {
-      mecanumDrive.driveCartesian(forward, strafe, rotate, gyro.getRotation2d());
+      mecanumDrive.driveCartesian(forward, swerve, rotate, gyro.getRotation2d());
     }
   }
   public Boolean getPID(){
