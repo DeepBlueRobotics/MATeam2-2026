@@ -41,7 +41,6 @@ public class Drivetrain extends SubsystemBase {
   private SparkClosedLoopController backLeftPIDController;
   private SparkClosedLoopController backRightPIDController;
   private final AHRS gyro = new AHRS(NavXComType.kMXP_SPI);
-  Boolean slowDrive = false;
   Boolean babyMode = false;
   Boolean PID = true;
   public Drivetrain() {
@@ -108,7 +107,7 @@ public class Drivetrain extends SubsystemBase {
   public void setRPMBackRight(double setpoint){
     backRightPIDController.setSetpoint(setpoint, ControlType.kVelocity);
   }
-  public void mecanumDriveCartesian(double forward, double strafe, double rotate){
+  public void mecanumDriveCartesian(double forward, double strafe, double rotate, Boolean slowDrive){
     if (babyMode) {
       forward = forward * DrivetrainC.BABY_MODE_SLOWDOWN;
       strafe = strafe * DrivetrainC.BABY_MODE_SLOWDOWN;
@@ -128,12 +127,6 @@ public class Drivetrain extends SubsystemBase {
     } else {
       mecanumDrive.driveCartesian(forward, strafe, rotate, gyro.getRotation2d());
     }
-  }
-  public void toggleSlowDrive(){
-    slowDrive = !slowDrive;
-  }
-  public Boolean getSlowDrive(){
-    return slowDrive;
   }
   public Boolean getPID(){
     return PID;

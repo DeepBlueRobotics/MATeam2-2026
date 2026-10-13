@@ -19,15 +19,16 @@ public class TeleopDrive extends Command {
   DoubleSupplier forward;
   DoubleSupplier swerve;
   DoubleSupplier rotation;
-  public TeleopDrive(Drivetrain drivetrain, DoubleSupplier forward, DoubleSupplier swerve, DoubleSupplier rotation) {
+  BooleanSupplier slowDrive;
+  public TeleopDrive(Drivetrain drivetrain, DoubleSupplier forward, DoubleSupplier swerve, DoubleSupplier rotation, BooleanSupplier slowDrive) {
     this.forward = forward;
     this.swerve = swerve;
     this.rotation = rotation;
+    this.slowDrive = slowDrive;
     this.drivetrain = drivetrain;
     // Use addRequirements() here to declare subsystem dependencies.
     addRequirements(drivetrain);
   }
-
 // Called when the command is initially scheduled.
   @Override
   public void initialize() {}
@@ -38,7 +39,8 @@ public class TeleopDrive extends Command {
       drivetrain.mecanumDriveCartesian(
         MathUtil.applyDeadband(forward.getAsDouble(), DrivetrainC.DEAD_BAND_VALUE), 
         MathUtil.applyDeadband(swerve.getAsDouble(),DrivetrainC.DEAD_BAND_VALUE),
-        MathUtil.applyDeadband(rotation.getAsDouble(), DrivetrainC.DEAD_BAND_VALUE));
+        MathUtil.applyDeadband(rotation.getAsDouble(), DrivetrainC.DEAD_BAND_VALUE),
+        slowDrive.getAsBoolean());
   }
 
   // Called once the command ends or is interrupted.

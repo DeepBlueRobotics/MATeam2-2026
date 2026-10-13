@@ -53,13 +53,12 @@ public class RobotContainer {
 
       () -> ProcessedAxisValue(driverController, Axis.kLeftY),
 
-      () -> ProcessedAxisValue(driverController, Axis.kRightX)
+      () -> ProcessedAxisValue(driverController, Axis.kRightX),
+
+      () -> driverController.getRawButton(OI.Driver.SLOW_DRIVE_BUTTON)
     ));
   } 
-  private void setBindingsDriver() {
-    new JoystickButton(driverController, Driver.SLOW_DRIVE_BUTTON)
-      .onChange(new InstantCommand(drivetrain::toggleSlowDrive));
-  }
+  private void setBindingsDriver() {}
   private void setBindingsManipulator() {}
   private void registerAutoCommands() {}
 
