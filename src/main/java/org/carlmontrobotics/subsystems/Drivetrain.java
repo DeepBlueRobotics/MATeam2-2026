@@ -66,19 +66,19 @@ public class Drivetrain extends SubsystemBase {
     //TODO: check if inverting certain motors is beneficial
     frontLeftConfig = MotorControllerFactory.sparkConfig(DrivetrainC.FRONT_LEFT_TYPE);
     frontLeftConfig.inverted(false);
-    frontLeftConfig.closedLoop.pid(DrivetrainC.kP_FRONT_LEFT, DrivetrainC.kI_FRONT_LEFT, DrivetrainC.kD_FRONT_LEFT);
+    frontLeftConfig.closedLoop.pid(DrivetrainC.kP, DrivetrainC.kI, DrivetrainC.kD);
 
     frontRightConfig = MotorControllerFactory.sparkConfig(DrivetrainC.FRONT_RIGHT_TYPE);
     frontRightConfig.inverted(false);
-    frontRightConfig.closedLoop.pid(DrivetrainC.kP_FRONT_RIGHT, DrivetrainC.kI_FRONT_RIGHT, DrivetrainC.kD_FRONT_RIGHT);
+    frontRightConfig.closedLoop.pid(DrivetrainC.kP, DrivetrainC.kI, DrivetrainC.kD);
 
     backLeftConfig = MotorControllerFactory.sparkConfig(DrivetrainC.BACK_LEFT_TYPE);
     backLeftConfig.inverted(false);
-    backLeftConfig.closedLoop.pid(DrivetrainC.kP_BACK_LEFT, DrivetrainC.kI_BACK_LEFT, DrivetrainC.kD_BACK_LEFT);
+    backLeftConfig.closedLoop.pid(DrivetrainC.kP, DrivetrainC.kI, DrivetrainC.kD);
 
     backRightConfig = MotorControllerFactory.sparkConfig(DrivetrainC.BACK_RIGHT_TYPE);
     backRightConfig.inverted(false);
-    backRightConfig.closedLoop.pid(DrivetrainC.kP_BACK_RIGHT, DrivetrainC.kI_BACK_RIGHT, DrivetrainC.kD_BACK_RIGHT);
+    backRightConfig.closedLoop.pid(DrivetrainC.kP, DrivetrainC.kI, DrivetrainC.kD);
 
     frontLeftPIDController = frontLeftMotor.getClosedLoopController();
     frontRightPIDController = frontRightMotor.getClosedLoopController();

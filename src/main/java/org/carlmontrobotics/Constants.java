@@ -40,22 +40,9 @@ public final class Constants {
         public static final int FRONT_RIGHT_ID = 2;
         public static final int BACK_LEFT_ID = 3;
         public static final int BACK_RIGHT_ID = 4;
-        //front left pid
-        public static final double kP_FRONT_LEFT = 0.0;
-        public static final double kI_FRONT_LEFT = 0.0;
-        public static final double kD_FRONT_LEFT = 0.0;
-        //front right pid
-        public static final double kP_FRONT_RIGHT = 0.0;
-        public static final double kI_FRONT_RIGHT = 0.0;
-        public static final double kD_FRONT_RIGHT = 0.0;
-        //back left pid
-        public static final double kP_BACK_LEFT = 0.0;
-        public static final double kI_BACK_LEFT = 0.0;
-        public static final double kD_BACK_LEFT = 0.0;
-        //back right pid
-        public static final double kP_BACK_RIGHT = 0.0;
-        public static final double kI_BACK_RIGHT = 0.0;
-        public static final double kD_BACK_RIGHT = 0.0;
+        public static final double kP = 0.0;
+        public static final double kI = 0.0;
+        public static final double kD = 0.0;
         //motor configs that will probably not change
         public static final MotorConfig FRONT_LEFT_TYPE = MotorConfig.NEO;
         public static final MotorConfig FRONT_RIGHT_TYPE = MotorConfig.NEO;
