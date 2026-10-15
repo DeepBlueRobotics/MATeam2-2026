@@ -6,6 +6,7 @@ package org.carlmontrobotics;
 
 import org.carlmontrobotics.lib199.MotorConfig;
 
+import edu.wpi.first.math.util.Units;
 import edu.wpi.first.wpilibj.StadiaController.Button;
 
 /**
@@ -40,13 +41,14 @@ public final class Constants {
         public static final int FRONT_RIGHT_ID = 2;
         public static final int BACK_LEFT_ID = 3;
         public static final int BACK_RIGHT_ID = 4;
-        public static final double kP = 0.0;
-        public static final double kI = 0.0;
-        public static final double kD = 0.0;
-        //motor configs that will probably not change
-        public static final MotorConfig FRONT_LEFT_TYPE = MotorConfig.NEO;
-        public static final MotorConfig FRONT_RIGHT_TYPE = MotorConfig.NEO;
-        public static final MotorConfig BACK_LEFT_TYPE = MotorConfig.NEO;
-        public static final MotorConfig BACK_RIGHT_TYPE = MotorConfig.NEO;
+        public static final int[] MOTOR_IDS = {1, 2, 3, 4};
+        //motor configs
+        public static final MotorConfig MOTOR_TYPE = MotorConfig.NEO;
+        public static final double[] kP = {0.0, 0.0, 0.0, 0.0};
+        public static final double[] kI = {0.0, 0.0, 0.0, 0.0};
+        public static final double[] kD = {0.0, 0.0, 0.0, 0.0};
+        public static final boolean[] INVERTED = {false, false, false, false};
+        public static final double GEAR_RATIO = 0.0;
+        public static final double WHEEL_DIAMETER_METERS = Units.inchesToMeters(0.0);
     }
 }

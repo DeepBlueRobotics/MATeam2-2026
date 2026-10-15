@@ -9,6 +9,7 @@ package org.carlmontrobotics;
 // import org.carlmontrobotics.commands.*;
 import static org.carlmontrobotics.Constants.OI;
 
+import org.carlmontrobotics.Constants.OI;
 import org.carlmontrobotics.Constants.OI.Driver;
 import org.carlmontrobotics.commands.TeleopDrive;
 import org.carlmontrobotics.subsystems.Drivetrain;
@@ -50,11 +51,8 @@ public class RobotContainer {
     drivetrain.setDefaultCommand(new TeleopDrive(
       drivetrain,
       () -> ProcessedAxisValue(driverController, Axis.kLeftX),
-
       () -> ProcessedAxisValue(driverController, Axis.kLeftY),
-
       () -> ProcessedAxisValue(driverController, Axis.kRightX),
-
       () -> driverController.getRawButton(OI.Driver.SLOW_DRIVE_BUTTON)
     ));
   } 
@@ -64,7 +62,7 @@ public class RobotContainer {
 
   
   public Command getAutonomousCommand() {
-    return null;
+    return Commands.print("No autonomous command configured");
   }
 
   /**

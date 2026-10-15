@@ -6,7 +6,7 @@ package org.carlmontrobotics.commands;
 import java.util.function.BooleanSupplier;
 import java.util.function.DoubleSupplier;
 
-import org.carlmontrobotics.Constants.DrivetrainC;
+import static org.carlmontrobotics.Constants.DrivetrainC.*;
 import org.carlmontrobotics.subsystems.Drivetrain;
 
 import edu.wpi.first.math.MathUtil;
@@ -15,11 +15,11 @@ import edu.wpi.first.wpilibj2.command.Command;
 /* You should consider using the more terse Command factories API instead https://docs.wpilib.org/en/stable/docs/software/commandbased/organizing-command-based.html#defining-commands */
 public class TeleopDrive extends Command {
   /*Creates a new TeleopDrive*/
-  Drivetrain drivetrain;
-  DoubleSupplier forward;
-  DoubleSupplier swerve;
-  DoubleSupplier rotation;
-  BooleanSupplier slowDrive;
+  private Drivetrain drivetrain;
+  private DoubleSupplier forward;
+  private DoubleSupplier swerve;
+  private DoubleSupplier rotation;
+  private BooleanSupplier slowDrive;
   public TeleopDrive(Drivetrain drivetrain, DoubleSupplier forward, DoubleSupplier swerve, DoubleSupplier rotation, BooleanSupplier slowDrive) {
     this.forward = forward;
     this.swerve = swerve;
@@ -37,15 +37,17 @@ public class TeleopDrive extends Command {
   @Override
   public void execute() {
       drivetrain.mecanumDriveCartesian(
-        MathUtil.applyDeadband(forward.getAsDouble(), DrivetrainC.DEAD_BAND_VALUE), 
-        MathUtil.applyDeadband(swerve.getAsDouble(),DrivetrainC.DEAD_BAND_VALUE),
-        MathUtil.applyDeadband(rotation.getAsDouble(), DrivetrainC.DEAD_BAND_VALUE),
+        MathUtil.applyDeadband(forward.getAsDouble(), DEAD_BAND_VALUE), 
+        MathUtil.applyDeadband(swerve.getAsDouble(), DEAD_BAND_VALUE),
+        MathUtil.applyDeadband(rotation.getAsDouble(), DEAD_BAND_VALUE),
         slowDrive.getAsBoolean());
   }
 
   // Called once the command ends or is interrupted.
   @Override
-  public void end(boolean interrupted) {}
+  public void end(boolean interrupted) {
+    drivetrain.stop();
+  }
 
   // Returns true when the command should end.
   @Override
