@@ -5,6 +5,7 @@
 package org.carlmontrobotics.subsystems;
 
 import edu.wpi.first.wpilibj.drive.MecanumDrive;
+import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
 
 import java.util.function.DoubleSupplier;
 
@@ -41,6 +42,7 @@ public class Drivetrain extends SubsystemBase {
   private Boolean PID = true;
   public Drivetrain() {
     configureMotors();
+    SmartDashboard.putData(this);
     mecanumDrivePID = new MecanumDrive(
       this::setRPMFrontLeft,
       this::setRPMFrontRight,
@@ -154,6 +156,7 @@ public class Drivetrain extends SubsystemBase {
       builder.addDoubleProperty("Back Left motor speed", () -> motors[2].get(), null);
       builder.addDoubleProperty("Back Right motor speed", () -> motors[3].get(), null);
     builder.addDoubleProperty("Direction(Yaw)", () -> gyro.getYaw(), null);
+    builder.addDoubleProperty("Turn speed", () -> gyro.getRate(), null);
     builder.addDoubleProperty("Speed in m/s", () -> this.getSpeed(), null);
     builder.addDoubleProperty("XSpeed in m/s", () -> gyro.getVelocityX(), null);
     builder.addDoubleProperty("YSpeed in m/s", () -> gyro.getVelocityY(), null);
