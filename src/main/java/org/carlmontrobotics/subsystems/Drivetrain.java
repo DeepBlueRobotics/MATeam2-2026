@@ -13,6 +13,7 @@ import static org.carlmontrobotics.Constants.DrivetrainC.*;
 import org.carlmontrobotics.lib199.MotorConfig;
 import org.carlmontrobotics.lib199.MotorControllerFactory;
 
+import com.revrobotics.RelativeEncoder;
 import com.revrobotics.spark.SparkBase;
 import com.revrobotics.spark.SparkBase.ControlType;
 import com.revrobotics.spark.SparkBase.PersistMode;
@@ -35,8 +36,10 @@ public class Drivetrain extends SubsystemBase {
   private MecanumDrive mecanumDrive;
   private SparkBase[] motors = {null, null, null, null};
   private SparkBaseConfig[] configs = {null, null, null, null};
+  private RelativeEncoder[] motorEncoders = {null, null, null, null};
   private SparkClosedLoopController[] PIDControllers = {null, null, null, null};
   private SparkMax[] PIDMotors = {null, null, null, null};
+  private RelativeEncoder[] PIDEncoders = {null, null, null, null};
   private final AHRS gyro = new AHRS(NavXComType.kMXP_SPI);
   private Boolean babyMode = false;
   private Boolean PID = true;
@@ -70,6 +73,8 @@ public class Drivetrain extends SubsystemBase {
       PIDControllers[i] = motors[i].getClosedLoopController();
       motors[i] = MotorControllerFactory.createSpark(MOTOR_IDS[i], MOTOR_TYPE, configs[i]);
       PIDMotors[i].configure(PIDconfig, ResetMode.kNoResetSafeParameters, PersistMode.kNoPersistParameters);
+      motorEncoders[i] = motors[i].getEncoder();
+      PIDEncoders[i] = PIDMotors[i].getEncoder();
     }
   }
   public void oldMecanumDrive(double forward, double strafe, double rotation){
@@ -146,15 +151,15 @@ public class Drivetrain extends SubsystemBase {
     super.initSendable(builder);
     builder.setSmartDashboardType("Mecanum Drivetrain");
     if (PID){
-      builder.addDoubleProperty("Front Left motor speed", () -> PIDControllers[0].getSetpoint(), null);
-      builder.addDoubleProperty("Front Right motor speed", () -> PIDControllers[1].getSetpoint(), null);
-      builder.addDoubleProperty("Back Left motor speed", () -> PIDControllers[2].getSetpoint(), null);
-      builder.addDoubleProperty("Back Right motor speed", () -> PIDControllers[3].getSetpoint(), null);
+      builder.addDoubleProperty("Front Left motor speed", () -> PIDEncoders[0].getVelocity(), null);
+      builder.addDoubleProperty("Front Right motor speed", () -> PIDEncoders[1].getVelocity(), null);
+      builder.addDoubleProperty("Back Left motor speed", () -> PIDEncoders[2].getVelocity(), null);
+      builder.addDoubleProperty("Back Right motor speed", () -> PIDEncoders[3].getVelocity(), null);
     } else {
-      builder.addDoubleProperty("Front Left motor speed", () -> motors[0].get(), null);
-      builder.addDoubleProperty("Front Right motor speed", () -> motors[1].get(), null);
-      builder.addDoubleProperty("Back Left motor speed", () -> motors[2].get(), null);
-      builder.addDoubleProperty("Back Right motor speed", () -> motors[3].get(), null);
+      builder.addDoubleProperty("Front Left motor speed", () -> motorEncoders[0].getVelocity(), null);
+      builder.addDoubleProperty("Front Right motor speed", () -> motorEncoders[1].getVelocity(), null);
+      builder.addDoubleProperty("Back Left motor speed", () -> motorEncoders[2].getVelocity(), null);
+      builder.addDoubleProperty("Back Right motor speed", () -> motorEncoders[3].getVelocity(), null);
     builder.addDoubleProperty("Direction(Yaw)", () -> gyro.getYaw(), null);
     builder.addDoubleProperty("Turn speed", () -> gyro.getRate(), null);
     builder.addDoubleProperty("Speed in m/s", () -> this.getSpeed(), null);
