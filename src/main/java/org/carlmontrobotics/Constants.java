@@ -28,6 +28,7 @@ public final class Constants {
         public static final int CONVEYOR_MOTOR_ID = 12; //TODO
         public static final double CONVEYOR_DEFAULT_SPEED = -0.1;
         public static final double CONVEYOR_EJECT_SPEED = 0.1;
+        public static final boolean CONVEYOR_INVERT = false; //TODO
         
     }
 }
