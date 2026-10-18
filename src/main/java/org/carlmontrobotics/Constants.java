@@ -36,19 +36,14 @@ public final class Constants {
         public static final double MOTOR_SLOWDOWN = 0.9; //percentage speed
         public static final double SLOW_DRIVE_SLOWDOWN = 0.4; //percentage of speed
         public static final double BABY_MODE_SLOWDOWN = 0.2; //percentage of speed
-        //motor ids
-        public static final int FRONT_LEFT_ID = 1;
-        public static final int FRONT_RIGHT_ID = 2;
-        public static final int BACK_LEFT_ID = 3;
-        public static final int BACK_RIGHT_ID = 4;
-        public static final int[] MOTOR_IDS = {1, 2, 3, 4};
         //motor configs
+        public static final int[] MOTOR_IDS = {1, 2, 3, 4};
         public static final MotorConfig MOTOR_TYPE = MotorConfig.NEO;
         public static final double[] kP = {0.0, 0.0, 0.0, 0.0};
         public static final double[] kI = {0.0, 0.0, 0.0, 0.0};
         public static final double[] kD = {0.0, 0.0, 0.0, 0.0};
         public static final boolean[] INVERTED = {false, false, false, false};
-        public static final double GEAR_RATIO = 0.0;
+        public static final double GEAR_RATIO = 0.0; //tooth count count_in / count_out
         public static final double WHEEL_DIAMETER_METERS = Units.inchesToMeters(0.0);
     }
 }

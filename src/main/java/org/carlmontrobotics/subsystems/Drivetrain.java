@@ -60,8 +60,8 @@ public class Drivetrain extends SubsystemBase {
   @SuppressWarnings("removal")
   private void configureMotors(){
     SparkMaxConfig PIDconfig = new SparkMaxConfig();
-    PIDconfig.encoder.velocityConversionFactor(WHEEL_DIAMETER_METERS * Math.PI / GEAR_RATIO / 60);
-    PIDconfig.encoder.positionConversionFactor(WHEEL_DIAMETER_METERS * Math.PI / GEAR_RATIO);
+    PIDconfig.encoder.velocityConversionFactor(WHEEL_DIAMETER_METERS * Math.PI * GEAR_RATIO / 60);
+    PIDconfig.encoder.positionConversionFactor(WHEEL_DIAMETER_METERS * Math.PI * GEAR_RATIO);
     //TODO: check if inverting certain motors is beneficial
     for (int i = 0; i < 4; i++) {
       configs[i] = MotorControllerFactory.sparkConfig(MOTOR_TYPE);
