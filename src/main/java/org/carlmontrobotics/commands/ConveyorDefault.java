@@ -12,7 +12,7 @@ import edu.wpi.first.wpilibj2.command.Command;
 /* You should consider using the more terse Command factories API instead https://docs.wpilib.org/en/stable/docs/software/commandbased/organizing-command-based.html#defining-commands */
 public class ConveyorDefault extends Command {
   /** Creates a new LoadConveyor. */
-  Conveyor conveyor;
+  private Conveyor conveyor;
   public ConveyorDefault(Conveyor conveyor) {
     // Use addRequirements() here to declare subsystem dependencies.
     this.conveyor = conveyor;
@@ -31,7 +31,9 @@ public class ConveyorDefault extends Command {
 
   // Called once the command ends or is interrupted.
   @Override
-  public void end(boolean interrupted) {}
+  public void end(boolean interrupted) {
+    conveyor.runConveyor(0);
+  }
 
   // Returns true when the command should end.
   @Override
