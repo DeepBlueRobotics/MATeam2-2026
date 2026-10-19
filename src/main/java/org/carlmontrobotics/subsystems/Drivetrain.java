@@ -36,15 +36,15 @@ public class Drivetrain extends SubsystemBase {
   private final AHRS gyro = new AHRS(NavXComType.kMXP_SPI);
   //non PID
   private MecanumDrive mecanumDrive;
-  private SparkBase[] motors = {null, null, null, null};
-  private SparkBaseConfig[] configs = {null, null, null, null};
-  private RelativeEncoder[] motorEncoders = {null, null, null, null};
+  private SparkBase[] motors = new SparkBase[4];
+  private SparkBaseConfig[] configs = new SparkBaseConfig[4];
+  private RelativeEncoder[] motorEncoders = new RelativeEncoder[4];
   //PID
   private MecanumDrive mecanumDrivePID;
-  private SparkBase[] PIDMotors = {null, null, null, null};
-  private SparkBaseConfig[] PIDConfigs = {null, null, null, null};
-  private SparkClosedLoopController[] PIDControllers = {null, null, null, null};
-  private RelativeEncoder[] PIDEncoders = {null, null, null, null};
+  private SparkBase[] PIDMotors = new SparkBase[4];
+  private SparkBaseConfig[] PIDConfigs = new SparkBaseConfig[4];
+  private SparkClosedLoopController[] PIDControllers = new SparkClosedLoopController[4];
+  private RelativeEncoder[] PIDEncoders = new RelativeEncoder[4];
   //Configs
   private Boolean isBabyMode = false;
   private Boolean isPID = true;
