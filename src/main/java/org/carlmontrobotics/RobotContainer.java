@@ -42,9 +42,6 @@ public class RobotContainer {
     setBindingsDriver();
     setBindingsManipulator();
     registerAutoCommands();
-    //for convinence of debugging and 'why is this thing so slow'
-    SmartDashboard.putBoolean("Baby Mode", drivetrain.getBabyMode());
-    SmartDashboard.putBoolean("PID", drivetrain.getPID());
   }
 
   private void setDefaultCommands() {
