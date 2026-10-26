@@ -7,10 +7,7 @@ package org.carlmontrobotics.subsystems;
 import edu.wpi.first.wpilibj.drive.MecanumDrive;
 import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
 
-import java.util.function.DoubleSupplier;
-
 import static org.carlmontrobotics.Constants.DrivetrainC.*;
-import org.carlmontrobotics.lib199.MotorConfig;
 import org.carlmontrobotics.lib199.MotorControllerFactory;
 
 import com.revrobotics.RelativeEncoder;
@@ -19,14 +16,10 @@ import com.revrobotics.spark.SparkBase.ControlType;
 import com.revrobotics.spark.SparkBase.PersistMode;
 import com.revrobotics.spark.SparkBase.ResetMode;
 import com.revrobotics.spark.SparkClosedLoopController;
-import com.revrobotics.spark.SparkMax;
 import com.revrobotics.spark.config.SparkBaseConfig;
-import com.revrobotics.spark.config.SparkBaseConfig.IdleMode;
-import com.revrobotics.spark.config.SparkMaxConfig;
 import com.studica.frc.AHRS;
 import com.studica.frc.AHRS.NavXComType;
 
-import edu.wpi.first.math.MathUtil;
 import edu.wpi.first.util.sendable.SendableBuilder;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
 
@@ -34,17 +27,14 @@ public class Drivetrain extends SubsystemBase {
   /** Creates a new Drivetrain. */
   //gyro
   private final AHRS gyro = new AHRS(NavXComType.kMXP_SPI);
-  //non PID
+  //motors
   private MecanumDrive mecanumDrive;
   private SparkBase[] motors = new SparkBase[4];
   private SparkBaseConfig[] configs = new SparkBaseConfig[4];
   private RelativeEncoder[] motorEncoders = new RelativeEncoder[4];
-  //PID
+  //PID exclusive
   private MecanumDrive mecanumDrivePID;
-  private SparkBase[] PIDMotors = new SparkBase[4];
-  private SparkBaseConfig[] PIDConfigs = new SparkBaseConfig[4];
   private SparkClosedLoopController[] PIDControllers = new SparkClosedLoopController[4];
-  private RelativeEncoder[] PIDEncoders = new RelativeEncoder[4];
   //Configs
   private Boolean isBabyMode = false;
   private Boolean isPID = true;
@@ -69,23 +59,17 @@ public class Drivetrain extends SubsystemBase {
   private void configureMotors(){
     //TODO: check if inverting certain motors is beneficial
     for (int i = 0; i < 4; i++) {
-      //Non PID
-      configs[i] = MotorControllerFactory.sparkConfig(MOTOR_TYPE);
+      configs[i] = MotorControllerFactory.sparkConfig(DRIVE_MOTOR_TYPE);
       configs[i].inverted(INVERTED[i]);
-      motors[i] = MotorControllerFactory.createSpark(MOTOR_IDS[i], MOTOR_TYPE);
+      if (isPID){
+        configs[i].encoder.velocityConversionFactor(WHEEL_DIAMETER_METERS * Math.PI * GEAR_RATIO / 60);
+        configs[i].encoder.positionConversionFactor(WHEEL_DIAMETER_METERS * Math.PI * GEAR_RATIO);
+        configs[i].closedLoop.pid(kP[i], kI[i], kD[i]);
+        PIDControllers[i] = motors[i].getClosedLoopController();
+      }
+      motors[i] = MotorControllerFactory.createSpark(DRIVE_MOTOR_IDS[i], DRIVE_MOTOR_TYPE);
       motors[i].configure(configs[i], ResetMode.kNoResetSafeParameters, PersistMode.kPersistParameters);
-      //PID
-      PIDConfigs[i] = MotorControllerFactory.sparkConfig(MOTOR_TYPE);
-      PIDConfigs[i].encoder.velocityConversionFactor(WHEEL_DIAMETER_METERS * Math.PI * GEAR_RATIO / 60);
-      PIDConfigs[i].encoder.positionConversionFactor(WHEEL_DIAMETER_METERS * Math.PI * GEAR_RATIO);
-      PIDConfigs[i].closedLoop.pid(kP[i], kI[i], kD[i]);
-      PIDConfigs[i].inverted(INVERTED[i]);
-      PIDMotors[i] = MotorControllerFactory.createSpark(MOTOR_IDS[i], MOTOR_TYPE);
-      PIDMotors[i].configure(PIDConfigs[i], ResetMode.kNoResetSafeParameters, PersistMode.kPersistParameters);
-      PIDControllers[i] = PIDMotors[i].getClosedLoopController();
-      //encoders
       motorEncoders[i] = motors[i].getEncoder();
-      PIDEncoders[i] = PIDMotors[i].getEncoder();
     }
   }
   /* public void oldMecanumDrive(double forward, double strafe, double rotation){
@@ -165,21 +149,14 @@ public class Drivetrain extends SubsystemBase {
     builder.setSmartDashboardType("Mecanum Drivetrain");
     builder.addBooleanProperty("isPID", () ->this.getIsPID(), this::setPID);
     builder.addBooleanProperty("isBabyMode", ()->this.getIsBabyMode(), this::setBabyMode);
-    if (isPID){
-      builder.addDoubleProperty("Front Left motor speed", () -> PIDEncoders[0].getVelocity(), null);
-      builder.addDoubleProperty("Front Right motor speed", () -> PIDEncoders[1].getVelocity(), null);
-      builder.addDoubleProperty("Back Left motor speed", () -> PIDEncoders[2].getVelocity(), null);
-      builder.addDoubleProperty("Back Right motor speed", () -> PIDEncoders[3].getVelocity(), null);
-    } else {
-      builder.addDoubleProperty("Front Left motor speed", () -> motorEncoders[0].getVelocity(), null);
-      builder.addDoubleProperty("Front Right motor speed", () -> motorEncoders[1].getVelocity(), null);
-      builder.addDoubleProperty("Back Left motor speed", () -> motorEncoders[2].getVelocity(), null);
-      builder.addDoubleProperty("Back Right motor speed", () -> motorEncoders[3].getVelocity(), null);
+    builder.addDoubleProperty("Front Left motor speed", () -> motorEncoders[0].getVelocity(), null);
+    builder.addDoubleProperty("Front Right motor speed", () -> motorEncoders[1].getVelocity(), null);
+    builder.addDoubleProperty("Back Left motor speed", () -> motorEncoders[2].getVelocity(), null);
+    builder.addDoubleProperty("Back Right motor speed", () -> motorEncoders[3].getVelocity(), null);
     builder.addDoubleProperty("Direction(Yaw)", () -> gyro.getYaw(), null);
     builder.addDoubleProperty("Turn speed", () -> gyro.getRate(), null);
     builder.addDoubleProperty("Speed in m/s", () -> this.getSpeed(), null);
     builder.addDoubleProperty("XSpeed in m/s", () -> gyro.getVelocityX(), null);
     builder.addDoubleProperty("YSpeed in m/s", () -> gyro.getVelocityY(), null);
-    }
   }
 }
