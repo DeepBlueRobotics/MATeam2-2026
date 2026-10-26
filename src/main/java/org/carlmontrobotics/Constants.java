@@ -7,7 +7,7 @@ package org.carlmontrobotics;
 import org.carlmontrobotics.lib199.MotorConfig;
 
 import edu.wpi.first.math.util.Units;
-import edu.wpi.first.wpilibj.StadiaController.Button;
+import edu.wpi.first.wpilibj.XboxController.Button;
 
 /**
  * The Constants class provides a convenient place for teams to hold robot-wide numerical or boolean
