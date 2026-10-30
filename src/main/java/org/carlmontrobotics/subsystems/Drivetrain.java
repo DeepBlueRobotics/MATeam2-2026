@@ -43,8 +43,8 @@ public class Drivetrain extends SubsystemBase {
     SmartDashboard.putData(this);
     mecanumDrivePID = new MecanumDrive(
       this::setRPMFrontLeft,
-      this::setRPMFrontRight,
       this::setRPMBackLeft,
+      this::setRPMFrontRight,
       this::setRPMBackRight
     );
     mecanumDrive = new MecanumDrive(
@@ -85,10 +85,10 @@ public class Drivetrain extends SubsystemBase {
   public void setRPMFrontLeft(double setpoint){
     PIDControllers[0].setSetpoint(setpoint, ControlType.kVelocity);
   }
-  public void setRPMFrontRight(double setpoint){
+  public void setRPMBackLeft(double setpoint){
     PIDControllers[1].setSetpoint(setpoint, ControlType.kVelocity);
   }
-  public void setRPMBackLeft(double setpoint){
+  public void setRPMFrontRight(double setpoint){
     PIDControllers[2].setSetpoint(setpoint, ControlType.kVelocity);
   }
   public void setRPMBackRight(double setpoint){
