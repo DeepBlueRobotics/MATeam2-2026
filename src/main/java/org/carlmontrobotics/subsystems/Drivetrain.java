@@ -37,7 +37,7 @@ public class Drivetrain extends SubsystemBase {
   private SparkClosedLoopController[] PIDControllers = new SparkClosedLoopController[4];
   //Configs
   private Boolean isBabyMode = false;
-  private Boolean isPID = true;
+  private Boolean isPID = false;
   public Drivetrain() {
     configureMotors();
     SmartDashboard.putData(this);
@@ -65,11 +65,13 @@ public class Drivetrain extends SubsystemBase {
         configs[i].encoder.velocityConversionFactor(WHEEL_DIAMETER_METERS * Math.PI * GEAR_RATIO / 60);
         configs[i].encoder.positionConversionFactor(WHEEL_DIAMETER_METERS * Math.PI * GEAR_RATIO);
         configs[i].closedLoop.pid(kP[i], kI[i], kD[i]);
-        PIDControllers[i] = motors[i].getClosedLoopController();
       }
       motors[i] = MotorControllerFactory.createSpark(DRIVE_MOTOR_IDS[i], DRIVE_MOTOR_TYPE);
       motors[i].configure(configs[i], ResetMode.kNoResetSafeParameters, PersistMode.kPersistParameters);
       motorEncoders[i] = motors[i].getEncoder();
+      if (isPID) {
+          PIDControllers[i] = motors[i].getClosedLoopController();
+      }
     }
   }
   /* public void oldMecanumDrive(double forward, double strafe, double rotation){
@@ -99,6 +101,10 @@ public class Drivetrain extends SubsystemBase {
       forward = forward * BABY_MODE_SLOWDOWN;
       swerve = swerve * BABY_MODE_SLOWDOWN;
       rotate = rotate * BABY_MODE_SLOWDOWN;
+    } else {
+      forward = forward * MOTOR_SLOWDOWN;
+      swerve = swerve * MOTOR_SLOWDOWN;
+      rotate = rotate * MOTOR_SLOWDOWN;
     }
     if (slowDrive) {
       forward = forward * SLOW_DRIVE_SLOWDOWN;
