@@ -33,7 +33,7 @@ public final class Constants {
         public static final double SLOW_DRIVE_SLOWDOWN = 0.4; //percentage of speed
         public static final double BABY_MODE_SLOWDOWN = 0.2; //percentage of speed
         //motor configs (FrontLeft, BackLeft, FrontRight, BackRight)
-        public static final int[] DRIVE_MOTOR_IDS = {1, 2, 3, 4};
+        public static final int[] DRIVE_MOTOR_IDS = {1, 3, 2, 4};
         public static final MotorConfig DRIVE_MOTOR_TYPE = MotorConfig.NEO;
         public static final double[] kP = {0.0, 0.0, 0.0, 0.0};
         public static final double[] kI = {0.0, 0.0, 0.0, 0.0};
