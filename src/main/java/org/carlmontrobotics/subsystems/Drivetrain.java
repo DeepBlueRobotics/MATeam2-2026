@@ -4,6 +4,7 @@
 
 package org.carlmontrobotics.subsystems;
 
+import edu.wpi.first.wpilibj.Timer;
 import edu.wpi.first.wpilibj.drive.MecanumDrive;
 import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
 
@@ -20,6 +21,7 @@ import com.revrobotics.spark.config.SparkBaseConfig;
 import com.studica.frc.AHRS;
 import com.studica.frc.AHRS.NavXComType;
 
+import edu.wpi.first.math.kinematics.ChassisSpeeds;
 import edu.wpi.first.util.sendable.SendableBuilder;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
 
@@ -39,6 +41,7 @@ public class Drivetrain extends SubsystemBase {
   private Boolean isBabyMode = false;
   private Boolean isPID = false;
   public Drivetrain() {
+    calibrateGyro();
     configureMotors();
     SmartDashboard.putData(this);
     mecanumDrivePID = new MecanumDrive(
@@ -54,10 +57,8 @@ public class Drivetrain extends SubsystemBase {
       motors[3]::set
     );
   }
-  
   @SuppressWarnings("removal")
   private void configureMotors(){
-    //TODO: check if inverting certain motors is beneficial
     for (int i = 0; i < 4; i++) {
       configs[i] = MotorControllerFactory.sparkConfig(DRIVE_MOTOR_TYPE);
       configs[i].inverted(INVERTED[i]);
@@ -73,6 +74,21 @@ public class Drivetrain extends SubsystemBase {
           PIDControllers[i] = motors[i].getClosedLoopController();
       }
     }
+  }
+  private void calibrateGyro(){
+    double startTimestamp = Timer.getFPGATimestamp();
+    double runTime = startTimestamp;
+    while (gyro.isCalibrating() && runTime < 10){
+      runTime = Timer.getFPGATimestamp() - startTimestamp;
+      try {
+        Thread.sleep(1000);
+      } catch(InterruptedException e) {
+        e.printStackTrace();
+      }
+      System.out.println("Gyro is calibrating so you have to wait");
+    }
+    gyro.reset();
+    System.out.println("NavX-MXP firmware version: " + gyro.getFirmwareVersion());
   }
   /* public void oldMecanumDrive(double forward, double strafe, double rotation){
       double topLeftSpeed = forward + strafe + rotation;
