@@ -70,9 +70,7 @@ public class Drivetrain extends SubsystemBase {
       motors[i] = MotorControllerFactory.createSpark(DRIVE_MOTOR_IDS[i], DRIVE_MOTOR_TYPE);
       motors[i].configure(configs[i], ResetMode.kNoResetSafeParameters, PersistMode.kPersistParameters);
       motorEncoders[i] = motors[i].getEncoder();
-      if (isPID) {
-          PIDControllers[i] = motors[i].getClosedLoopController();
-      }
+      PIDControllers[i] = motors[i].getClosedLoopController();
     }
   }
   private void calibrateGyro(){
