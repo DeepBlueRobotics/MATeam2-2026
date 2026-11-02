@@ -44,18 +44,19 @@ public class Drivetrain extends SubsystemBase {
     calibrateGyro();
     configureMotors();
     SmartDashboard.putData(this);
-    mecanumDrivePID = new MecanumDrive(
-      this::setRPMFrontLeft,
-      this::setRPMBackLeft,
-      this::setRPMFrontRight,
-      this::setRPMBackRight
-    );
-    mecanumDrive = new MecanumDrive(
-      motors[0]::set,
-      motors[1]::set,
-      motors[2]::set,
-      motors[3]::set
-    );
+    if (isPID){
+      mecanumDrivePID = new MecanumDrive(
+        this::setRPMFrontLeft,
+        this::setRPMBackLeft,
+        this::setRPMFrontRight,
+        this::setRPMBackRight
+      );} else {
+      mecanumDrive = new MecanumDrive(
+        motors[0]::set,
+        motors[1]::set,
+        motors[2]::set,
+        motors[3]::set
+    );}
   }
   @SuppressWarnings("removal")
   private void configureMotors(){
@@ -70,7 +71,9 @@ public class Drivetrain extends SubsystemBase {
       motors[i] = MotorControllerFactory.createSpark(DRIVE_MOTOR_IDS[i], DRIVE_MOTOR_TYPE);
       motors[i].configure(configs[i], ResetMode.kNoResetSafeParameters, PersistMode.kPersistParameters);
       motorEncoders[i] = motors[i].getEncoder();
-      PIDControllers[i] = motors[i].getClosedLoopController();
+      if (isPID){
+        PIDControllers[i] = motors[i].getClosedLoopController();
+      }
     }
   }
   private void calibrateGyro(){
