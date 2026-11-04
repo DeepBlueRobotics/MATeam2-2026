@@ -29,7 +29,7 @@ public final class Constants {
     }
     public static final class DrivetrainC{
         //TODO: test values and see if changes are needed
-        public static final double DEAD_BAND_VALUE = 0.2;
+        public static final double DEAD_BAND_VALUE = 0.05;
         public static final double SLOW_DRIVE_SLOWDOWN = 0.4; //percentage of speed
         public static final double BABY_MODE_SLOWDOWN = 0.2; //percentage of speed
         public static final double MOTOR_SLOWDOWN = 0.5; //percentage of speed
