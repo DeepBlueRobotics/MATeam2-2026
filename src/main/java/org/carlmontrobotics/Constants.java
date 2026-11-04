@@ -42,6 +42,6 @@ public final class Constants {
         public static final double[] kD = {0.0, 0.0, 0.0, 0.0};
         public static final boolean[] INVERTED = {true, true, false, false};
         public static final double GEAR_RATIO = 11 / 72; //tooth count count_in / count_out
-        public static final double WHEEL_DIAMETER_METERS = Units.inchesToMeters(0.0);
+        public static final double WHEEL_DIAMETER_METERS = Units.inchesToMeters(4.0);
     }
 }
