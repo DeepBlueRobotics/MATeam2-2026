@@ -23,9 +23,6 @@ public final class Constants {
             public static final int port = 0;
             public static final int SLOW_DRIVE_BUTTON = Button.kRightBumper.value;
         }
-        public static final class Manipulator {
-            public static final int port = 1;
-        }
     }
     public static final class DrivetrainC{
         //TODO: test values and see if changes are needed
