@@ -18,12 +18,12 @@ public class TeleopDrive extends Command {
   private Drivetrain drivetrain;
   private DoubleSupplier forward;
   private DoubleSupplier swerve;
-  private DoubleSupplier rotation;
+  private DoubleSupplier rotate;
   private BooleanSupplier slowDrive;
-  public TeleopDrive(Drivetrain drivetrain, DoubleSupplier forward, DoubleSupplier swerve, DoubleSupplier rotation, BooleanSupplier slowDrive) {
+  public TeleopDrive(Drivetrain drivetrain, DoubleSupplier forward, DoubleSupplier swerve, DoubleSupplier rotate, BooleanSupplier slowDrive) {
     this.forward = forward;
     this.swerve = swerve;
-    this.rotation = rotation;
+    this.rotate = rotate;
     this.slowDrive = slowDrive;
     this.drivetrain = drivetrain;
     // Use addRequirements() here to declare subsystem dependencies.
@@ -36,11 +36,18 @@ public class TeleopDrive extends Command {
   // Called every time the scheduler runs while the command is scheduled.
   @Override
   public void execute() {
-      drivetrain.mecanumDriveCartesian(
-        MathUtil.applyDeadband(forward.getAsDouble(), DEAD_BAND_VALUE), 
-        MathUtil.applyDeadband(swerve.getAsDouble(), DEAD_BAND_VALUE),
-        MathUtil.applyDeadband(rotation.getAsDouble(), DEAD_BAND_VALUE),
-        slowDrive.getAsBoolean());
+    double forw = forward.getAsDouble() * (drivetrain.getIsBabyMode() ? BABY_MODE_SLOWDOWN: MOTOR_SLOWDOWN);
+    double swer = swerve.getAsDouble() * (drivetrain.getIsBabyMode() ? BABY_MODE_SLOWDOWN: MOTOR_SLOWDOWN);
+    double rot = rotate.getAsDouble() * (drivetrain.getIsBabyMode() ? BABY_MODE_SLOWDOWN: MOTOR_SLOWDOWN);
+    if (slowDrive.getAsBoolean()) {
+      forw = forw * SLOW_DRIVE_SLOWDOWN;
+      swer = swer * SLOW_DRIVE_SLOWDOWN;
+      rot = rot * SLOW_DRIVE_SLOWDOWN;
+    }
+    drivetrain.drive(
+      MathUtil.applyDeadband(forw, DEAD_BAND_VALUE), 
+      MathUtil.applyDeadband(swer, DEAD_BAND_VALUE),
+      MathUtil.applyDeadband(rot, DEAD_BAND_VALUE));
   }
 
   // Called once the command ends or is interrupted.

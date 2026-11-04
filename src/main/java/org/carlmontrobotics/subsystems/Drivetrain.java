@@ -34,8 +34,6 @@ public class Drivetrain extends SubsystemBase {
   private SparkBase[] motors = new SparkBase[4];
   private SparkBaseConfig[] configs = new SparkBaseConfig[4];
   private RelativeEncoder[] motorEncoders = new RelativeEncoder[4];
-  //PID exclusive
-  private MecanumDrive mecanumDrivePID;
   private SparkClosedLoopController[] PIDControllers = new SparkClosedLoopController[4];
   //Configs
   private Boolean isBabyMode = false;
@@ -45,7 +43,7 @@ public class Drivetrain extends SubsystemBase {
     configureMotors();
     SmartDashboard.putData(this);
     if (isPID){
-      mecanumDrivePID = new MecanumDrive(
+      mecanumDrive = new MecanumDrive(
         this::setRPMFrontLeft,
         this::setRPMBackLeft,
         this::setRPMFrontRight,
@@ -58,6 +56,7 @@ public class Drivetrain extends SubsystemBase {
         motors[3]::set
     );}
   }
+  // #region init methods
   @SuppressWarnings("removal")
   private void configureMotors(){
     for (int i = 0; i < 4; i++) {
@@ -89,6 +88,9 @@ public class Drivetrain extends SubsystemBase {
     gyro.reset();
     System.out.println("NavX-MXP firmware version: " + gyro.getFirmwareVersion());
   }
+ //#endregion
+ // #region getter, setter and drive
+
   /* public void oldMecanumDrive(double forward, double strafe, double rotation){
       double topLeftSpeed = forward + strafe + rotation;
       double topRightSpeed = forward - strafe - rotation;
@@ -100,38 +102,32 @@ public class Drivetrain extends SubsystemBase {
       motors[3].set(MathUtil.clamp(bottomRightSpeed, -1.0, 1.0) * MOTOR_SLOWDOWN);
   } */
   public void setRPMFrontLeft(double setpoint){
-    PIDControllers[0].setSetpoint(setpoint, ControlType.kVelocity);
+    PIDControllers[0].setSetpoint(setpoint * MAX_SPEED, ControlType.kVelocity);
   }
   public void setRPMBackLeft(double setpoint){
-    PIDControllers[1].setSetpoint(setpoint, ControlType.kVelocity);
+    PIDControllers[1].setSetpoint(setpoint * MAX_SPEED, ControlType.kVelocity);
   }
   public void setRPMFrontRight(double setpoint){
-    PIDControllers[2].setSetpoint(setpoint, ControlType.kVelocity);
+    PIDControllers[2].setSetpoint(setpoint * MAX_SPEED, ControlType.kVelocity);
   }
   public void setRPMBackRight(double setpoint){
-    PIDControllers[3].setSetpoint(setpoint, ControlType.kVelocity);
+    PIDControllers[3].setSetpoint(setpoint * MAX_SPEED, ControlType.kVelocity);
   }
-  public void mecanumDriveCartesian(double forward, double swerve, double rotate, Boolean slowDrive){
-    if (isBabyMode) {
-      forward = forward * BABY_MODE_SLOWDOWN;
-      swerve = swerve * BABY_MODE_SLOWDOWN;
-      rotate = rotate * BABY_MODE_SLOWDOWN;
+  public void drive(double forward, double swerve, double rotate){
+    mecanumDrive.driveCartesian(forward, swerve, rotate, gyro.getRotation2d());
+  }
+    public void stop(){
+    if (isPID){
+      for (SparkClosedLoopController motor:PIDControllers){
+        motor.setSetpoint(0, ControlType.kVelocity);
+      }
     } else {
-      forward = forward * MOTOR_SLOWDOWN;
-      swerve = swerve * MOTOR_SLOWDOWN;
-      rotate = rotate * MOTOR_SLOWDOWN;
-    }
-    if (slowDrive) {
-      forward = forward * SLOW_DRIVE_SLOWDOWN;
-      swerve = swerve * SLOW_DRIVE_SLOWDOWN;
-      rotate = rotate * SLOW_DRIVE_SLOWDOWN;
-    }
-    if (isPID) {
-      mecanumDrivePID.driveCartesian(forward, swerve, rotate, gyro.getRotation2d());
-    } else {
-      mecanumDrive.driveCartesian(forward, swerve, rotate, gyro.getRotation2d());
+      for (SparkBase motor:motors){
+        motor.set(0);
+      }
     }
   }
+  // getter
   public Boolean getIsPID(){
     return isPID;
   }
@@ -144,25 +140,10 @@ public class Drivetrain extends SubsystemBase {
   public void setBabyMode(boolean newBabyMode){
     isBabyMode = newBabyMode;
   }
-  public void stop(){
-    if (isPID){
-      for (SparkClosedLoopController motor:PIDControllers){
-        motor.setSetpoint(0, ControlType.kVelocity);
-      }
-    } else {
-      for (SparkBase motor:motors){
-        motor.set(0);
-      }
-    }
-  }
   public double getSpeed(){
     double xSpeed = Math.abs(gyro.getVelocityX());
     double ySpeed = Math.abs(gyro.getVelocityY());
     return Math.sqrt(Math.pow(xSpeed, 2) + Math.pow(ySpeed, 2));
-  }
-  @Override
-  public void periodic() {
-    // This method will be called once per scheduler run
   }
   @Override
   public void initSendable(SendableBuilder builder){
@@ -179,5 +160,11 @@ public class Drivetrain extends SubsystemBase {
     builder.addDoubleProperty("Speed in m/s", () -> this.getSpeed(), null);
     builder.addDoubleProperty("XSpeed in m/s", () -> gyro.getVelocityX(), null);
     builder.addDoubleProperty("YSpeed in m/s", () -> gyro.getVelocityY(), null);
+  }
+  // #endregion
+  // #region other commands
+  @Override
+  public void periodic() {
+    // This method will be called once per scheduler run
   }
 }
