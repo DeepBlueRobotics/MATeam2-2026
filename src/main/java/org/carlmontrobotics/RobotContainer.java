@@ -57,14 +57,12 @@ public class RobotContainer {
       () -> driverController.getRawButton(OI.Driver.SLOW_DRIVE_BUTTON)
     ));
   } 
-  private void setBindingsDriver() {}
+  
   private void setBindingsManipulator() {}
   private void registerAutoCommands() {}
-  }
+  
 
-  private void setDefaultCommands() {
-    conveyor.setDefaultCommand(new ConveyorDefault(conveyor));
-  }
+  
   private void setBindingsDriver() {
     new JoystickButton(driverController, Driver.CONVEYOR_EJECT_BUTTON)
     .whileTrue(new EjectConveyor(conveyor));
