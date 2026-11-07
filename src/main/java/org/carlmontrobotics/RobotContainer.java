@@ -13,6 +13,9 @@ import org.carlmontrobotics.Constants.OI;
 import org.carlmontrobotics.Constants.OI.Driver;
 import org.carlmontrobotics.commands.TeleopDrive;
 import org.carlmontrobotics.subsystems.Drivetrain;
+import org.carlmontrobotics.commands.ConveyorDefault;
+import org.carlmontrobotics.commands.EjectConveyor;
+import org.carlmontrobotics.subsytems.Conveyor;
 
 //controllers
 import edu.wpi.first.wpilibj.GenericHID;
@@ -36,6 +39,8 @@ public class RobotContainer {
   //2. Use absolute paths from constants to reduce confusion
   public final GenericHID driverController = new GenericHID(OI.Driver.port);
   public final Drivetrain drivetrain = new Drivetrain();
+  public final Conveyor conveyor = new Conveyor();
+
   public RobotContainer() {
     setDefaultCommands();
     setBindingsDriver();
@@ -55,6 +60,15 @@ public class RobotContainer {
   private void setBindingsDriver() {}
   private void setBindingsManipulator() {}
   private void registerAutoCommands() {}
+  }
+
+  private void setDefaultCommands() {
+    conveyor.setDefaultCommand(new ConveyorDefault(conveyor));
+  }
+  private void setBindingsDriver() {
+    new JoystickButton(driverController, Driver.CONVEYOR_EJECT_BUTTON)
+    .whileTrue(new EjectConveyor(conveyor));
+  }
 
   
   public Command getAutonomousCommand() {
