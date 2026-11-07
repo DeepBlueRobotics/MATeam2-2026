@@ -29,7 +29,7 @@ public final class Constants {
         public static final double DEAD_BAND_VALUE = 0.05;
         public static final double SLOW_DRIVE_SLOWDOWN = 0.4; //percentage of speed
         public static final double BABY_MODE_SLOWDOWN = 0.2; //percentage of speed
-        public static final double MOTOR_SLOWDOWN = 0.5; //percentage of speed
+        public static final double MOTOR_SLOWDOWN = 0.8; //percentage of speed
         public static final double MAX_SPEED = 2; // meters per second
         //motor configs (FrontLeft, BackLeft, FrontRight, BackRight)
         public static final int[] DRIVE_MOTOR_IDS = {1, 3, 2, 4};
@@ -37,6 +37,8 @@ public final class Constants {
         public static final double[] kP = {0.1, 0.1, 0.1, 0.1};
         public static final double[] kI = {0.0, 0.0, 0.0, 0.0};
         public static final double[] kD = {0.0, 0.0, 0.0, 0.0};
+        public static final double[] kS = {0.0, 0.0, 0.0, 0.0}; //Volts
+        public static final double[] MAX_ACCEL = {0.0, 0.0, 0.0, 0.0};
         public static final boolean[] INVERTED = {true, true, false, false};
         public static final double GEAR_RATIO = 11 / 72; //tooth count count_in / count_out
         public static final double WHEEL_DIAMETER_METERS = Units.inchesToMeters(4.0);
