@@ -36,18 +36,18 @@ public class TeleopDrive extends Command {
   // Called every time the scheduler runs while the command is scheduled.
   @Override
   public void execute() {
-    double forw = forward.getAsDouble() * (drivetrain.getIsBabyMode() ? BABY_MODE_SLOWDOWN: MOTOR_SLOWDOWN);
-    double swer = swerve.getAsDouble() * (drivetrain.getIsBabyMode() ? BABY_MODE_SLOWDOWN: MOTOR_SLOWDOWN);
-    double rot = rotate.getAsDouble() * (drivetrain.getIsBabyMode() ? BABY_MODE_SLOWDOWN: MOTOR_SLOWDOWN);
+    double forw = MathUtil.applyDeadband(forward.getAsDouble(), DEAD_BAND_VALUE) * (drivetrain.getIsBabyMode() ? BABY_MODE_SLOWDOWN: 1);
+    double swer = MathUtil.applyDeadband(swerve.getAsDouble(), DEAD_BAND_VALUE) * (drivetrain.getIsBabyMode() ? BABY_MODE_SLOWDOWN: 1);
+    double rot = MathUtil.applyDeadband(rotate.getAsDouble(), DEAD_BAND_VALUE) * (drivetrain.getIsBabyMode() ? BABY_MODE_SLOWDOWN: 1);
     if (slowDrive.getAsBoolean()) {
       forw = forw * SLOW_DRIVE_SLOWDOWN;
       swer = swer * SLOW_DRIVE_SLOWDOWN;
       rot = rot * SLOW_DRIVE_SLOWDOWN;
     }
     drivetrain.drive(
-      MathUtil.applyDeadband(forw, DEAD_BAND_VALUE), 
-      MathUtil.applyDeadband(swer, DEAD_BAND_VALUE),
-      MathUtil.applyDeadband(rot, DEAD_BAND_VALUE));
+      forw, 
+      swer,
+      rot);
   }
 
   // Called once the command ends or is interrupted.

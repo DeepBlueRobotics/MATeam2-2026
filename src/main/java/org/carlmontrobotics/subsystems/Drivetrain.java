@@ -10,6 +10,8 @@ import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
 
 import static org.carlmontrobotics.Constants.DrivetrainC.*;
 import org.carlmontrobotics.lib199.MotorControllerFactory;
+import org.carlmontrobotics.lib199.vendorLibs.Elastic;
+import org.carlmontrobotics.lib199.vendorLibs.Elastic.Notification;
 
 import com.revrobotics.RelativeEncoder;
 import com.revrobotics.spark.SparkBase;
@@ -56,7 +58,6 @@ public class Drivetrain extends SubsystemBase {
     );}
   }
   // #region init methods
-  @SuppressWarnings("removal")
   private void configureMotors(){
     for (int i = 0; i < 4; i++) {
       configs[i] = MotorControllerFactory.sparkConfig(DRIVE_MOTOR_TYPE);
@@ -65,11 +66,10 @@ public class Drivetrain extends SubsystemBase {
         configs[i].encoder.velocityConversionFactor(WHEEL_DIAMETER_METERS * Math.PI * GEAR_RATIO / 60);
         configs[i].encoder.positionConversionFactor(WHEEL_DIAMETER_METERS * Math.PI * GEAR_RATIO);
         configs[i].closedLoop.pid(kP[i], kI[i], kD[i]);
-        configs[i].closedLoop.maxMotion.maxAcceleration(MAX_ACCEL[i]);
+        configs[i].closedLoop.maxMotion.maxAcceleration(MAX_ACCEL);
         configs[i].closedLoop.feedForward.kS(kS[i]);
       }
-      motors[i] = MotorControllerFactory.createSpark(DRIVE_MOTOR_IDS[i], DRIVE_MOTOR_TYPE);
-      motors[i].configure(configs[i], ResetMode.kNoResetSafeParameters, PersistMode.kPersistParameters);
+      motors[i] = MotorControllerFactory.createSpark(DRIVE_MOTOR_IDS[i], DRIVE_MOTOR_TYPE, configs[i]);
       motorEncoders[i] = motors[i].getEncoder();
       PIDControllers[i] = motors[i].getClosedLoopController();
     }
@@ -91,17 +91,6 @@ public class Drivetrain extends SubsystemBase {
   }
  //#endregion
  // #region getter, setter and drive
-
-  /* public void oldMecanumDrive(double forward, double strafe, double rotation){
-      double topLeftSpeed = forward + strafe + rotation;
-      double topRightSpeed = forward - strafe - rotation;
-      double bottomLeftSpeed = forward - strafe + rotation;
-      double bottomRightSpeed = forward + strafe - rotation;
-      motors[0].set(MathUtil.clamp(topLeftSpeed, -1.0, 1.0) * MOTOR_SLOWDOWN);
-      motors[1].set(MathUtil.clamp(topRightSpeed, -1.0, 1.0) * MOTOR_SLOWDOWN);
-      motors[2].set(MathUtil.clamp(bottomLeftSpeed, -1.0, 1.0) * MOTOR_SLOWDOWN);
-      motors[3].set(MathUtil.clamp(bottomRightSpeed, -1.0, 1.0) * MOTOR_SLOWDOWN);
-  } */
   public void setRPMFrontLeft(double setpoint){
     PIDControllers[0].setSetpoint(setpoint * MAX_SPEED, ControlType.kMAXMotionVelocityControl);
   }
@@ -120,7 +109,7 @@ public class Drivetrain extends SubsystemBase {
     public void stop(){
     if (isPID){
       for (SparkClosedLoopController motor:PIDControllers){
-        motor.setSetpoint(0, ControlType.kVelocity);
+        motor.setSetpoint(0, ControlType.kMAXMotionVelocityControl);
       }
     } else {
       for (SparkBase motor:motors){
@@ -164,8 +153,30 @@ public class Drivetrain extends SubsystemBase {
   }
   // #endregion
   // #region other commands
+  private double gyroErrorCounter = 0;
+  private Elastic.Notification notification = new Elastic.Notification();
   @Override
   public void periodic() {
     // This method will be called once per scheduler run
+  if (!gyro.isConnected()){
+    if (Timer.getFPGATimestamp() - gyroErrorCounter > 5) {
+                    Elastic.sendNotification(notification.withLevel(Elastic.NotificationLevel.ERROR)
+                                                        .withDisplaySeconds(5)
+                                                        .withTitle("GYRO")
+                                                        .withDescription("The NavX Gyro is currently disconnected while driving in field oriented"));
+                    gyroErrorCounter = Timer.getFPGATimestamp();
+
+                }
   }
+  }
+    /* public void oldMecanumDrive(double forward, double strafe, double rotation){
+      double topLeftSpeed = forward + strafe + rotation;
+      double topRightSpeed = forward - strafe - rotation;
+      double bottomLeftSpeed = forward - strafe + rotation;
+      double bottomRightSpeed = forward + strafe - rotation;
+      motors[0].set(MathUtil.clamp(topLeftSpeed, -1.0, 1.0) * MOTOR_SLOWDOWN);
+      motors[1].set(MathUtil.clamp(topRightSpeed, -1.0, 1.0) * MOTOR_SLOWDOWN);
+      motors[2].set(MathUtil.clamp(bottomLeftSpeed, -1.0, 1.0) * MOTOR_SLOWDOWN);
+      motors[3].set(MathUtil.clamp(bottomRightSpeed, -1.0, 1.0) * MOTOR_SLOWDOWN);
+  } */
 }
