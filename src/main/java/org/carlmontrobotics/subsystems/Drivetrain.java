@@ -40,6 +40,7 @@ public class Drivetrain extends SubsystemBase {
   //Configs
   private Boolean isBabyMode = false;
   private Boolean isPID = false;
+  private Boolean isFieldOriented = true;
   public Drivetrain() {
     calibrateGyro();
     configureMotors();
@@ -105,7 +106,7 @@ public class Drivetrain extends SubsystemBase {
     PIDControllers[3].setSetpoint(setpoint * MAX_SPEED, ControlType.kMAXMotionVelocityControl);
   }
   public void drive(double forward, double swerve, double rotate){
-    mecanumDrive.driveCartesian(forward, swerve, rotate, gyro.getRotation2d().unaryMinus());
+    mecanumDrive.driveCartesian(forward, swerve, rotate, isFieldOriented ? gyro.getRotation2d().unaryMinus(): new Rotation2d());
   }
   public void stop(){
     if (isPID){
@@ -134,6 +135,12 @@ public class Drivetrain extends SubsystemBase {
   public void setBabyMode(boolean newBabyMode){
     isBabyMode = newBabyMode;
   }
+  public Boolean getIsFieldOriented(){
+    return isFieldOriented;
+  }
+  public void setIsFieldOriented(boolean newFieldOriented){
+    isFieldOriented = newFieldOriented;
+  }
   public double getSpeed(){
     double xSpeed = Math.abs(gyro.getVelocityX());
     double ySpeed = Math.abs(gyro.getVelocityY());
@@ -145,6 +152,7 @@ public class Drivetrain extends SubsystemBase {
     builder.setSmartDashboardType("Mecanum Drivetrain");
     builder.addBooleanProperty("isPID", () ->this.getIsPID(), this::setPID);
     builder.addBooleanProperty("isBabyMode", ()->this.getIsBabyMode(), this::setBabyMode);
+    builder.addBooleanProperty("isFieldOriented", ()->this.getIsFieldOriented(), this::setIsFieldOriented);
     builder.addDoubleProperty("Front Left motor speed m/s", () -> motorEncoders[0].getVelocity(), null);
     builder.addDoubleProperty("Front Right motor speed m/s", () -> motorEncoders[1].getVelocity(), null);
     builder.addDoubleProperty("Back Left motor speed m/s", () -> motorEncoders[2].getVelocity(), null);
