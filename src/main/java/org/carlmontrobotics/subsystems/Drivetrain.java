@@ -23,6 +23,7 @@ import com.revrobotics.spark.config.SparkBaseConfig;
 import com.studica.frc.AHRS;
 import com.studica.frc.AHRS.NavXComType;
 
+import edu.wpi.first.math.geometry.Rotation2d;
 import edu.wpi.first.util.sendable.SendableBuilder;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
 
@@ -91,22 +92,22 @@ public class Drivetrain extends SubsystemBase {
   }
  //#endregion
  // #region getter, setter and drive
-  public void setRPMFrontLeft(double setpoint){
+  private void setRPMFrontLeft(double setpoint){
     PIDControllers[0].setSetpoint(setpoint * MAX_SPEED, ControlType.kMAXMotionVelocityControl);
   }
-  public void setRPMBackLeft(double setpoint){
+  private void setRPMBackLeft(double setpoint){
     PIDControllers[1].setSetpoint(setpoint * MAX_SPEED, ControlType.kMAXMotionVelocityControl);
   }
-  public void setRPMFrontRight(double setpoint){
+  private void setRPMFrontRight(double setpoint){
     PIDControllers[2].setSetpoint(setpoint * MAX_SPEED, ControlType.kMAXMotionVelocityControl);
   }
-  public void setRPMBackRight(double setpoint){
+  private void setRPMBackRight(double setpoint){
     PIDControllers[3].setSetpoint(setpoint * MAX_SPEED, ControlType.kMAXMotionVelocityControl);
   }
   public void drive(double forward, double swerve, double rotate){
-    mecanumDrive.driveCartesian(forward, swerve, rotate, gyro.getRotation2d());
+    mecanumDrive.driveCartesian(forward, swerve, rotate, gyro.getRotation2d().unaryMinus());
   }
-    public void stop(){
+  public void stop(){
     if (isPID){
       for (SparkClosedLoopController motor:PIDControllers){
         motor.setSetpoint(0, ControlType.kMAXMotionVelocityControl);
@@ -116,6 +117,9 @@ public class Drivetrain extends SubsystemBase {
         motor.set(0);
       }
     }
+  }
+  public void resetZeroAngle(){
+    gyro.zeroYaw();
   }
   // getter
   public Boolean getIsPID(){
@@ -145,7 +149,7 @@ public class Drivetrain extends SubsystemBase {
     builder.addDoubleProperty("Front Right motor speed m/s", () -> motorEncoders[1].getVelocity(), null);
     builder.addDoubleProperty("Back Left motor speed m/s", () -> motorEncoders[2].getVelocity(), null);
     builder.addDoubleProperty("Back Right motor speed m/s", () -> motorEncoders[3].getVelocity(), null);
-    builder.addDoubleProperty("Direction(Yaw) degrees", () -> gyro.getYaw(), null);
+    builder.addDoubleProperty("Direction(Yaw) degrees", () -> (gyro.getYaw()) * -1, null);
     builder.addDoubleProperty("Turn speed degrees/s", () -> gyro.getRate(), null);
     builder.addDoubleProperty("Speed in m/s", () -> this.getSpeed(), null);
     builder.addDoubleProperty("XSpeed in m/s", () -> Math.abs(gyro.getVelocityX()), null);
