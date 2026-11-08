@@ -8,7 +8,7 @@ package org.carlmontrobotics;
 // import org.carlmontrobotics.subsystems.*;
 // import org.carlmontrobotics.commands.*;
 import static org.carlmontrobotics.Constants.OI;
-
+import static org.carlmontrobotics.Constants.ConveyorC;
 import org.carlmontrobotics.Constants.OI;
 import org.carlmontrobotics.Constants.OI.Driver;
 import org.carlmontrobotics.commands.TeleopDrive;
@@ -64,7 +64,7 @@ public class RobotContainer {
 
   
   private void setBindingsDriver() {
-    new JoystickButton(driverController, Driver.CONVEYOR_EJECT_BUTTON)
+    new JoystickButton(driverController, OI.Driver.CONVEYOR_EJECT_BUTTON)
     .whileTrue(new EjectConveyor(conveyor));
   }
 
