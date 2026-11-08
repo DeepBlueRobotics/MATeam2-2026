@@ -44,7 +44,6 @@ public class RobotContainer {
   public RobotContainer() {
     setDefaultCommands();
     setBindingsDriver();
-    setBindingsManipulator();
     registerAutoCommands();
   }
 
@@ -58,17 +57,15 @@ public class RobotContainer {
     ));
   } 
   
-  private void setBindingsManipulator() {}
   private void registerAutoCommands() {}
-  
-
-  
   private void setBindingsDriver() {
     new JoystickButton(driverController, OI.Driver.CONVEYOR_EJECT_BUTTON)
     .whileTrue(new EjectConveyor(conveyor));
+
+    new JoystickButton(driverController, OI.Driver.RESET_ZERO_BUTTON)
+    .onTrue(new InstantCommand(()->drivetrain.resetZeroAngle(), drivetrain));
   }
 
-  
   public Command getAutonomousCommand() {
     return Commands.print("No autonomous command configured");
   }

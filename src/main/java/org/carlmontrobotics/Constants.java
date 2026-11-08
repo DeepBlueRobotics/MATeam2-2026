@@ -23,6 +23,7 @@ public final class Constants {
             public static final int port = 0;
             public static final int SLOW_DRIVE_BUTTON = Button.kRightBumper.value;
             public static final int CONVEYOR_EJECT_BUTTON = Button.kA.value;
+            public static final int RESET_ZERO_BUTTON = Button.kY.value;
         }
     }
     public static final class DrivetrainC{
