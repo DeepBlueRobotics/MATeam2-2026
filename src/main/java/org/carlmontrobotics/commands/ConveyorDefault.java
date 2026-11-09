@@ -5,7 +5,7 @@
 package org.carlmontrobotics.commands;
 
 import org.carlmontrobotics.Constants.ConveyorC;
-import org.carlmontrobotics.subsytems.Conveyor;
+import org.carlmontrobotics.subsystems.Conveyor;
 
 import edu.wpi.first.wpilibj2.command.Command;
 

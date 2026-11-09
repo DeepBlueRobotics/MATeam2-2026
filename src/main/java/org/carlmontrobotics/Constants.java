@@ -51,4 +51,10 @@ public final class Constants {
         public static final double CONVEYOR_EJECT_SPEED = 0.1;
         public static final boolean CONVEYOR_INVERT = false; //TODO
     }
+    public static final class AutonC{
+        // (FrontLeft, BackLeft, FrontRight, BackRight)
+        public static final double DEVIATION_TOLERANCE = 0.05;
+        public static final double[] WHEEL_POSITIONS_X = {0.0, 0.0, 0.0, 0.0};
+        public static final double[] WHEEL_POSITIONS_Y = {0.0, 0.0, 0.0, 0.0};
+    }
 }

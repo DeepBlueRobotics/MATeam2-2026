@@ -9,6 +9,7 @@ import edu.wpi.first.wpilibj.drive.MecanumDrive;
 import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
 
 import static org.carlmontrobotics.Constants.DrivetrainC.*;
+import static org.carlmontrobotics.Constants.AutonC.*;
 import org.carlmontrobotics.lib199.MotorControllerFactory;
 import org.carlmontrobotics.lib199.vendorLibs.Elastic;
 import org.carlmontrobotics.lib199.vendorLibs.Elastic.Notification;
@@ -23,7 +24,14 @@ import com.revrobotics.spark.config.SparkBaseConfig;
 import com.studica.frc.AHRS;
 import com.studica.frc.AHRS.NavXComType;
 
+import edu.wpi.first.math.geometry.Pose2d;
 import edu.wpi.first.math.geometry.Rotation2d;
+import edu.wpi.first.math.geometry.Translation2d;
+import edu.wpi.first.math.kinematics.ChassisSpeeds;
+import edu.wpi.first.math.kinematics.MecanumDriveKinematics;
+import edu.wpi.first.math.kinematics.MecanumDriveOdometry;
+import edu.wpi.first.math.kinematics.MecanumDriveWheelPositions;
+import edu.wpi.first.math.kinematics.MecanumDriveWheelSpeeds;
 import edu.wpi.first.util.sendable.SendableBuilder;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
 
@@ -41,9 +49,23 @@ public class Drivetrain extends SubsystemBase {
   private Boolean isBabyMode = false;
   private Boolean isPID = false;
   private Boolean isFieldOriented = true;
+  //kinematics and odometry
+  private MecanumDriveKinematics kinematics;
+  private MecanumDriveOdometry odometry;
+  private Pose2d robotPose = new Pose2d();
   public Drivetrain() {
     calibrateGyro();
     configureMotors();
+    configureKinematics();
+    odometry = new MecanumDriveOdometry(
+      kinematics,
+      gyro.getRotation2d(), 
+      new MecanumDriveWheelPositions(
+        motorEncoders[0].getPosition(),
+        motorEncoders[1].getPosition(),
+        motorEncoders[2].getPosition(),
+        motorEncoders[3].getPosition()),
+      robotPose);
     if (isPID){
       mecanumDrive = new MecanumDrive(
         this::setRPMFrontLeft,
@@ -90,19 +112,26 @@ public class Drivetrain extends SubsystemBase {
     gyro.reset();
     System.out.println("NavX-MXP firmware version: " + gyro.getFirmwareVersion());
   }
+  private void configureKinematics(){
+    Translation2d frontLeftPosition = new Translation2d(WHEEL_POSITIONS_X[0], WHEEL_POSITIONS_Y[0]);
+    Translation2d backLeftPosition = new Translation2d(WHEEL_POSITIONS_X[1], WHEEL_POSITIONS_Y[1]);
+    Translation2d frontRightPosition = new Translation2d(WHEEL_POSITIONS_X[2], WHEEL_POSITIONS_Y[2]);
+    Translation2d backRightPosition = new Translation2d(WHEEL_POSITIONS_X[3], WHEEL_POSITIONS_Y[3]);
+    kinematics = new MecanumDriveKinematics(frontLeftPosition, backLeftPosition, frontRightPosition, backRightPosition);
+  }
  //#endregion
  // #region getter, setter and drive
   private void setRPMFrontLeft(double setpoint){
-    PIDControllers[0].setSetpoint(setpoint * MAX_SPEED, ControlType.kMAXMotionVelocityControl);
+    PIDControllers[0].setSetpoint(setpoint, ControlType.kMAXMotionVelocityControl);
   }
   private void setRPMBackLeft(double setpoint){
-    PIDControllers[1].setSetpoint(setpoint * MAX_SPEED, ControlType.kMAXMotionVelocityControl);
+    PIDControllers[1].setSetpoint(setpoint, ControlType.kMAXMotionVelocityControl);
   }
   private void setRPMFrontRight(double setpoint){
-    PIDControllers[2].setSetpoint(setpoint * MAX_SPEED, ControlType.kMAXMotionVelocityControl);
+    PIDControllers[2].setSetpoint(setpoint, ControlType.kMAXMotionVelocityControl);
   }
   private void setRPMBackRight(double setpoint){
-    PIDControllers[3].setSetpoint(setpoint * MAX_SPEED, ControlType.kMAXMotionVelocityControl);
+    PIDControllers[3].setSetpoint(setpoint, ControlType.kMAXMotionVelocityControl);
   }
   public void drive(double forward, double swerve, double rotate){
     mecanumDrive.driveCartesian(forward, swerve, rotate, isFieldOriented ? gyro.getRotation2d().unaryMinus(): new Rotation2d());
@@ -140,6 +169,12 @@ public class Drivetrain extends SubsystemBase {
   public void setIsFieldOriented(boolean newFieldOriented){
     isFieldOriented = newFieldOriented;
   }
+  public Pose2d getPose2d(){
+    return robotPose;
+  }
+  public Rotation2d getGyroAngle(){
+    return gyro.getRotation2d();
+  }
   public double getSpeed(){
     double xSpeed = Math.abs(gyro.getVelocityX());
     double ySpeed = Math.abs(gyro.getVelocityY());
@@ -169,17 +204,24 @@ public class Drivetrain extends SubsystemBase {
   @Override
   public void periodic() {
     // This method will be called once per scheduler run
-  if (!gyro.isConnected()){
-    if (Timer.getFPGATimestamp() - gyroErrorCounter > 5) {
-                    Elastic.sendNotification(notification.withLevel(Elastic.NotificationLevel.ERROR)
-                                                        .withDisplaySeconds(5)
-                                                        .withTitle("GYRO")
-                                                        .withDescription("The NavX Gyro is currently disconnected while driving in field oriented"));
-                    gyroErrorCounter = Timer.getFPGATimestamp();
-
-                }
-  }
-  }
+    if (!gyro.isConnected()){
+      if (Timer.getFPGATimestamp() - gyroErrorCounter > 5) {
+        Elastic.sendNotification(notification.withLevel(Elastic.NotificationLevel.ERROR)
+                                            .withDisplaySeconds(5)
+                                            .withTitle("GYRO")
+                                            .withDescription("The NavX Gyro is currently disconnected while driving in field oriented"));
+        gyroErrorCounter = Timer.getFPGATimestamp();
+      }
+    }
+    MecanumDriveWheelPositions positions = new MecanumDriveWheelPositions(
+      motorEncoders[0].getPosition(),
+      motorEncoders[1].getPosition(),
+      motorEncoders[2].getPosition(),
+      motorEncoders[3].getPosition()
+    );
+    Rotation2d gyroAngle = gyro.getRotation2d();
+    robotPose = odometry.update(gyroAngle, positions);
+  };
     /* public void oldMecanumDrive(double forward, double strafe, double rotation){
       double topLeftSpeed = forward + strafe + rotation;
       double topRightSpeed = forward - strafe - rotation;

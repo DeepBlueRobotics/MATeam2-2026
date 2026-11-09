@@ -15,7 +15,7 @@ import org.carlmontrobotics.commands.TeleopDrive;
 import org.carlmontrobotics.subsystems.Drivetrain;
 import org.carlmontrobotics.commands.ConveyorDefault;
 import org.carlmontrobotics.commands.EjectConveyor;
-import org.carlmontrobotics.subsytems.Conveyor;
+import org.carlmontrobotics.subsystems.Conveyor;
 
 //controllers
 import edu.wpi.first.wpilibj.GenericHID;
