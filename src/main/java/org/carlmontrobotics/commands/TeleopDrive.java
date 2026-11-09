@@ -45,9 +45,9 @@ public class TeleopDrive extends Command {
       rot = rot * SLOW_DRIVE_SLOWDOWN;
     }
     drivetrain.drive(
-      forw, 
-      swer,
-      rot);
+      forw * MAX_SPEED, 
+      swer * MAX_SPEED,
+      rot * MAX_SPEED);
   }
 
   // Called once the command ends or is interrupted.

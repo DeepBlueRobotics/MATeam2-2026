@@ -93,16 +93,16 @@ public class Drivetrain extends SubsystemBase {
  //#endregion
  // #region getter, setter and drive
   private void setRPMFrontLeft(double setpoint){
-    PIDControllers[0].setSetpoint(setpoint * MAX_SPEED, ControlType.kMAXMotionVelocityControl);
+    PIDControllers[0].setSetpoint(setpoint, ControlType.kMAXMotionVelocityControl);
   }
   private void setRPMBackLeft(double setpoint){
-    PIDControllers[1].setSetpoint(setpoint * MAX_SPEED, ControlType.kMAXMotionVelocityControl);
+    PIDControllers[1].setSetpoint(setpoint, ControlType.kMAXMotionVelocityControl);
   }
   private void setRPMFrontRight(double setpoint){
-    PIDControllers[2].setSetpoint(setpoint * MAX_SPEED, ControlType.kMAXMotionVelocityControl);
+    PIDControllers[2].setSetpoint(setpoint, ControlType.kMAXMotionVelocityControl);
   }
   private void setRPMBackRight(double setpoint){
-    PIDControllers[3].setSetpoint(setpoint * MAX_SPEED, ControlType.kMAXMotionVelocityControl);
+    PIDControllers[3].setSetpoint(setpoint, ControlType.kMAXMotionVelocityControl);
   }
   public void drive(double forward, double swerve, double rotate){
     mecanumDrive.driveCartesian(forward, swerve, rotate, isFieldOriented ? gyro.getRotation2d().unaryMinus(): new Rotation2d());
