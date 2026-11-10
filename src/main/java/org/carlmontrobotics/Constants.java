@@ -41,7 +41,7 @@ public final class Constants {
         public static final double[] kS = {0.0, 0.0, 0.0, 0.0}; //Volts
         public static final double MAX_ACCEL = 0.0;
         public static final boolean[] INVERTED = {true, true, false, false};
-        public static final double GEAR_RATIO = 11 / 72; //tooth count count_in / count_out
+        public static final double GEAR_RATIO = 72 / 11; //tooth count count_out / count_in
         public static final double WHEEL_DIAMETER_METERS = Units.inchesToMeters(4.0);
     }
     public static final class ConveyorC {
