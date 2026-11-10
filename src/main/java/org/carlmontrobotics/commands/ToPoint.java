@@ -19,11 +19,11 @@ import edu.wpi.first.math.kinematics.MecanumDriveWheelSpeeds;
 import edu.wpi.first.wpilibj.drive.MecanumDrive;
 import edu.wpi.first.wpilibj2.command.Command;
 public class ToPoint extends Command {
-  /** Creates a new ToBalanceBeam. */
   Drivetrain drivetrain;
   DoubleSupplier forwardPosition;
   DoubleSupplier swervePosition;
   Rotation2d angularPosition;
+  // FORWARD IS X AXIS, SWERVE IS Y AXIS, for why ask wpilib why
   public ToPoint(Drivetrain drivetrain, DoubleSupplier forwardPosition, DoubleSupplier swervePosition, Rotation2d angularPosition) {
     // Add your commands in the addCommands() call, e.g.
     // addCommands(new FooCommand(), new BarCommand());
@@ -52,8 +52,9 @@ public class ToPoint extends Command {
   // Returns true when the command should end.
   @Override
   public boolean isFinished() {
-    return (Math.abs(drivetrain.getPose2d().getX()) - Math.abs(swervePosition.getAsDouble())) < DEVIATION_TOLERANCE
-    && (Math.abs(drivetrain.getPose2d().getY()) - Math.abs(forwardPosition.getAsDouble())) < DEVIATION_TOLERANCE;
+    // X and Y are within the deviation tolerance
+    return (Math.abs(drivetrain.getPose2d().getX()) - Math.abs(forwardPosition.getAsDouble())) <= DEVIATION_TOLERANCE
+    && (Math.abs(drivetrain.getPose2d().getY()) - Math.abs(swervePosition.getAsDouble())) <= DEVIATION_TOLERANCE;
   }
 
   private double[] calculateWheelSpeeds(){
@@ -65,20 +66,23 @@ public class ToPoint extends Command {
     double forwardSpeed;
     double swerveSpeed;
     double rotateSpeed;
-    if (targetPosition.getY() > initPosition.getY()){
-      forwardSpeed = targetPosition.getY() - initPosition.getY();
-    } else if (targetPosition.getY() < initPosition.getY()){
-      forwardSpeed = initPosition.getY() - targetPosition.getY();
+    // calculate X speed
+    if (targetPosition.getX() > initPosition.getX()){
+      forwardSpeed = targetPosition.getX() - initPosition.getX();
+    } else if (targetPosition.getX() < initPosition.getX()){
+      forwardSpeed = initPosition.getX() - targetPosition.getX();
     } else {
       forwardSpeed = 0;
     }
-    if (targetPosition.getX() > initPosition.getX()){
-      swerveSpeed = targetPosition.getX() - initPosition.getX();
-    } else if (targetPosition.getX() < initPosition.getX()){
-      swerveSpeed = initPosition.getX() - targetPosition.getX();
+    // calculate Y speed
+    if (targetPosition.getY() > initPosition.getY()){
+      swerveSpeed = targetPosition.getY() - initPosition.getY();
+    } else if (targetPosition.getY() < initPosition.getY()){
+      swerveSpeed = initPosition.getY() - targetPosition.getY();
     } else {
       swerveSpeed = 0;
     }
+    // calculate rotate speed and direction
     double gyroAngleDegrees = drivetrain.getGyroAngle().getDegrees();
     rotateSpeed = Math.abs(gyroAngleDegrees) > 360? -(gyroAngleDegrees % 360): -gyroAngleDegrees;
     if (rotateSpeed > 180){
@@ -88,12 +92,10 @@ public class ToPoint extends Command {
     } else {
       rotateSpeed = Math.toRadians(rotateSpeed);
     }
-    if (forwardSpeed > swerveSpeed){
-      forwardSpeed = 1;
-      swerveSpeed = swerveSpeed / forwardSpeed;
-    } else {
-      swerveSpeed = 1;
-      forwardSpeed = forwardSpeed / swerveSpeed;
+    // constrain speed to MAX_SPEED
+    if (forwardSpeed > MAX_SPEED || swerveSpeed > MAX_SPEED){
+      forwardSpeed = forwardSpeed > swerveSpeed ? MAX_SPEED : forwardSpeed / swerveSpeed * MAX_SPEED;
+      swerveSpeed = swerveSpeed > forwardSpeed ? MAX_SPEED : swerveSpeed / forwardSpeed * MAX_SPEED;
     }
     return new double[] {forwardSpeed, swerveSpeed, rotateSpeed};
   }
