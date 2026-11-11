@@ -51,4 +51,7 @@ public final class Constants {
         public static final double CONVEYOR_EJECT_SPEED = 0.1;
         public static final boolean CONVEYOR_INVERT = false; //TODO
     }
+    public static final class AutonC{
+        public static final int CONVEYOR_RUN_TIME = 2;
+    }
 }
