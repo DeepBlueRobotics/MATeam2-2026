@@ -4,7 +4,7 @@
 
 package org.carlmontrobotics.commands.auton;
 
-import org.carlmontrobotics.commands.EjectConveyor;
+
 import org.carlmontrobotics.subsystems.Conveyor;
 import org.carlmontrobotics.subsystems.Drivetrain;
 
@@ -23,7 +23,7 @@ public class PutBlockAndDrive extends SequentialCommandGroup {
     this.drivetrain = drivetrain;
     this.conveyor = conveyor;
     
-    new SequentialCommandGroup(new EjectConveyor(conveyor), new AutonDrive(drivetrain)).schedule();
+    new SequentialCommandGroup(new AutonConveyor(conveyor), new AutonDrive(drivetrain)).schedule();
     
   }
 }

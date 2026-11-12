@@ -8,14 +8,15 @@ package org.carlmontrobotics;
 // import org.carlmontrobotics.subsystems.*;
 // import org.carlmontrobotics.commands.*;
 import static org.carlmontrobotics.Constants.OI;
-import static org.carlmontrobotics.Constants.ConveyorC;
+
 import org.carlmontrobotics.Constants.OI;
 import org.carlmontrobotics.Constants.OI.Driver;
 import org.carlmontrobotics.commands.TeleopDrive;
-import org.carlmontrobotics.subsystems.Conveyor;
+import org.carlmontrobotics.commands.auton.PutBlockAndDrive;
 import org.carlmontrobotics.subsystems.Drivetrain;
 import org.carlmontrobotics.commands.ConveyorDefault;
 import org.carlmontrobotics.commands.EjectConveyor;
+import org.carlmontrobotics.subsystems.Conveyor;
 
 //controllers
 import edu.wpi.first.wpilibj.GenericHID;
@@ -44,6 +45,7 @@ public class RobotContainer {
   public RobotContainer() {
     setDefaultCommands();
     setBindingsDriver();
+    setBindingsManipulator();
     registerAutoCommands();
   }
 
@@ -57,17 +59,19 @@ public class RobotContainer {
     ));
   } 
   
+  private void setBindingsManipulator() {}
   private void registerAutoCommands() {}
-  private void setBindingsDriver() {
-    new JoystickButton(driverController, OI.Driver.CONVEYOR_EJECT_BUTTON)
-    .whileTrue(new EjectConveyor(conveyor));
+  
 
-    new JoystickButton(driverController, OI.Driver.RESET_ZERO_BUTTON)
-    .onTrue(new InstantCommand(()->drivetrain.resetZeroAngle(), drivetrain));
+  
+  private void setBindingsDriver() {
+    new JoystickButton(driverController, Driver.CONVEYOR_EJECT_BUTTON)
+    .whileTrue(new EjectConveyor(conveyor));
   }
 
+  
   public Command getAutonomousCommand() {
-    return Commands.print("No autonomous command configured");
+    return new PutBlockAndDrive(drivetrain, conveyor);
   }
 
   /**

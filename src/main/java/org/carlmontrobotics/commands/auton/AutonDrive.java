@@ -4,17 +4,9 @@
 
 package org.carlmontrobotics.commands.auton;
 
-import static org.carlmontrobotics.Constants.DrivetrainC.BABY_MODE_SLOWDOWN;
-import static org.carlmontrobotics.Constants.DrivetrainC.SLOW_DRIVE_SLOWDOWN;
-
-import java.util.function.BooleanSupplier;
-import java.util.function.DoubleSupplier;
-
 import org.carlmontrobotics.Constants.Auton;
-import org.carlmontrobotics.Constants.DrivetrainC;
 import org.carlmontrobotics.subsystems.Drivetrain;
 
-import edu.wpi.first.math.MathUtil;
 import edu.wpi.first.wpilibj.Timer;
 import edu.wpi.first.wpilibj2.command.Command;
 
@@ -40,9 +32,7 @@ public class AutonDrive extends Command {
   // Called every time the scheduler runs while the command is scheduled.
   @Override
   public void execute() {
-    if (timer.get() > Auton.PUT_BLOCK_TIME) {
-      drivetrain.drive(Auton.AUTON_SPEED, 0, 0);
-    }
+    drivetrain.drive(-Auton.AUTON_SPEED, 0, 0);
   }
 
   // Called once the command ends or is interrupted.

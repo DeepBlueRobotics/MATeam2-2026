@@ -23,10 +23,9 @@ public final class Constants {
             public static final int port = 0;
             public static final int SLOW_DRIVE_BUTTON = Button.kRightBumper.value;
             public static final int CONVEYOR_EJECT_BUTTON = Button.kA.value;
-            public static final int RESET_ZERO_BUTTON = Button.kY.value;
         }
     }
-    public static final class DrivetrainC{
+    public static final class DrivetrainC {
         //TODO: test values and see if changes are needed
         public static final double DEAD_BAND_VALUE = 0.05;
         public static final double SLOW_DRIVE_SLOWDOWN = 0.4; //percentage of speed
@@ -41,9 +40,10 @@ public final class Constants {
         public static final double[] kS = {0.0, 0.0, 0.0, 0.0}; //Volts
         public static final double MAX_ACCEL = 0.0;
         public static final boolean[] INVERTED = {true, true, false, false};
-        public static final double GEAR_RATIO = 72 / 11; //tooth count count_out / count_in TODO: see if we change out from 72 to 70
+        public static final double GEAR_RATIO = 72.0 / 11; //tooth count count_in / count_out
         public static final double WHEEL_DIAMETER_METERS = Units.inchesToMeters(4.0);
     }
+    
     public static final class ConveyorC {
         public static final MotorConfig CONVEYOR_MOTOR_TYPE = MotorConfig.NEO;
         public static final int CONVEYOR_MOTOR_ID = 12; //TODO
@@ -51,4 +51,11 @@ public final class Constants {
         public static final double CONVEYOR_EJECT_SPEED = 0.1;
         public static final boolean CONVEYOR_INVERT = false; //TODO
     }
+
+    public static final class Auton {
+        public static final double PUT_BLOCK_TIME = 5.0; //TODO
+        public static final double DRIVE_TIME = 10.0; //TODO
+        public static final double AUTON_SPEED = 0.4; //TODO
+    }
 }
+
