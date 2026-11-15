@@ -106,16 +106,16 @@ public class Drivetrain extends SubsystemBase {
  //#endregion
  // #region getter, setter
   private void setRPMFrontLeft(double setpoint){
-    PIDControllers[0].setSetpoint(setpoint, ControlType.kMAXMotionVelocityControl);
+    PIDControllers[0].setSetpoint(setpoint * MAX_SPEED, ControlType.kMAXMotionVelocityControl);
   }
   private void setRPMBackLeft(double setpoint){
-    PIDControllers[1].setSetpoint(setpoint, ControlType.kMAXMotionVelocityControl);
+    PIDControllers[1].setSetpoint(setpoint * MAX_SPEED, ControlType.kMAXMotionVelocityControl);
   }
   private void setRPMFrontRight(double setpoint){
-    PIDControllers[2].setSetpoint(setpoint, ControlType.kMAXMotionVelocityControl);
+    PIDControllers[2].setSetpoint(setpoint * MAX_SPEED, ControlType.kMAXMotionVelocityControl);
   }
   private void setRPMBackRight(double setpoint){
-    PIDControllers[3].setSetpoint(setpoint, ControlType.kMAXMotionVelocityControl);
+    PIDControllers[3].setSetpoint(setpoint * MAX_SPEED, ControlType.kMAXMotionVelocityControl);
   }
   public void stop(){
     if (isPID){
