@@ -32,7 +32,7 @@ public class AutonDrive extends Command {
   // Called every time the scheduler runs while the command is scheduled.
   @Override
   public void execute() {
-    drivetrain.drive(-Auton.AUTON_SPEED, 0, 0);
+    drivetrain.drive(Auton.AUTON_SPEED, 0, 0);
   }
 
   // Called once the command ends or is interrupted.

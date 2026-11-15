@@ -55,7 +55,7 @@ public final class Constants {
     public static final class Auton {
         public static final double PUT_BLOCK_TIME = 5.0; //TODO
         public static final double DRIVE_TIME = 10.0; //TODO
-        public static final double AUTON_SPEED = 0.4; //TODO
+        public static final double AUTON_SPEED = -0.3; 
     }
 }
 

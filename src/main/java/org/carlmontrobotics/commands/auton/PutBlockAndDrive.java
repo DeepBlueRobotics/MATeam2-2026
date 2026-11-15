@@ -8,6 +8,7 @@ package org.carlmontrobotics.commands.auton;
 import org.carlmontrobotics.subsystems.Conveyor;
 import org.carlmontrobotics.subsystems.Drivetrain;
 
+import edu.wpi.first.wpilibj2.command.CommandScheduler;
 import edu.wpi.first.wpilibj2.command.SequentialCommandGroup;
 
 // NOTE:  Consider using this command inline, rather than writing a subclass.  For more
@@ -23,7 +24,7 @@ public class PutBlockAndDrive extends SequentialCommandGroup {
     this.drivetrain = drivetrain;
     this.conveyor = conveyor;
     
-    new SequentialCommandGroup(new AutonConveyor(conveyor), new AutonDrive(drivetrain)).schedule();
+    CommandScheduler.getInstance().schedule(new SequentialCommandGroup(new AutonConveyor(conveyor), new AutonDrive(drivetrain)));
     
   }
 }

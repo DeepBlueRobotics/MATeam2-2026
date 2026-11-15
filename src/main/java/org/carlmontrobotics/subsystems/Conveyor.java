@@ -4,16 +4,13 @@
 
 package org.carlmontrobotics.subsystems;
 
-import java.util.function.DoubleSupplier;
 
 import org.carlmontrobotics.Constants.ConveyorC;
 import org.carlmontrobotics.lib199.MotorConfig;
 import org.carlmontrobotics.lib199.MotorControllerFactory;
 
 import com.revrobotics.RelativeEncoder;
-import com.revrobotics.spark.SparkAbsoluteEncoder;
 import com.revrobotics.spark.SparkBase;
-import com.revrobotics.spark.SparkClosedLoopController;
 import com.revrobotics.spark.config.SparkBaseConfig;
 
 import edu.wpi.first.util.sendable.SendableBuilder;
