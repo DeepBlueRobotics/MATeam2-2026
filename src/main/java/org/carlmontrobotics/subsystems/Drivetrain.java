@@ -9,6 +9,7 @@ import edu.wpi.first.wpilibj.drive.MecanumDrive;
 import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
 
 import static org.carlmontrobotics.Constants.DrivetrainC.*;
+import static org.carlmontrobotics.Constants.AutonC.*;
 import org.carlmontrobotics.lib199.MotorControllerFactory;
 import org.carlmontrobotics.lib199.vendorLibs.Elastic;
 import org.carlmontrobotics.lib199.vendorLibs.Elastic.Notification;
@@ -90,8 +91,20 @@ public class Drivetrain extends SubsystemBase {
     gyro.reset();
     System.out.println("NavX-MXP firmware version: " + gyro.getFirmwareVersion());
   }
+  //#endregion
+  // #region driver methods
+  public void drive(double forward, double swerve, double rotate){
+    mecanumDrive.driveCartesian(forward, swerve, rotate, isFieldOriented ? gyro.getRotation2d().unaryMinus(): new Rotation2d());
+  }
+  public void balance(){
+    if (gyro.getPitch() > 0){
+      this.drive(0.5 * (this.getIsBabyMode() ? BABY_MODE_SLOWDOWN : SLOW_DRIVE_SLOWDOWN), 0, 0);
+    } else if (gyro.getPitch() < 0 ){
+      this.drive(-0.5 * (this.getIsBabyMode() ? BABY_MODE_SLOWDOWN : SLOW_DRIVE_SLOWDOWN), 0, 0);
+    }
+  }
  //#endregion
- // #region getter, setter and drive
+ // #region getter, setter
   private void setRPMFrontLeft(double setpoint){
     PIDControllers[0].setSetpoint(setpoint, ControlType.kMAXMotionVelocityControl);
   }
@@ -103,9 +116,6 @@ public class Drivetrain extends SubsystemBase {
   }
   private void setRPMBackRight(double setpoint){
     PIDControllers[3].setSetpoint(setpoint, ControlType.kMAXMotionVelocityControl);
-  }
-  public void drive(double forward, double swerve, double rotate){
-    mecanumDrive.driveCartesian(forward, swerve, rotate, isFieldOriented ? gyro.getRotation2d().unaryMinus(): new Rotation2d());
   }
   public void stop(){
     if (isPID){
@@ -144,6 +154,9 @@ public class Drivetrain extends SubsystemBase {
     double xSpeed = Math.abs(gyro.getVelocityX());
     double ySpeed = Math.abs(gyro.getVelocityY());
     return Math.hypot(xSpeed, ySpeed);
+  }
+  public Boolean isBalanced(){
+    return Math.abs(gyro.getPitch()) < BALANCE_ANGLE_DEVIATION_TOLERANCE;
   }
   @Override
   public void initSendable(SendableBuilder builder){
