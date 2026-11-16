@@ -12,7 +12,8 @@ import static org.carlmontrobotics.Constants.OI;
 import org.carlmontrobotics.Constants.OI;
 import org.carlmontrobotics.Constants.OI.Driver;
 import org.carlmontrobotics.commands.TeleopDrive;
-import org.carlmontrobotics.commands.auton.PutBlockAndDrive;
+import org.carlmontrobotics.commands.auton.AutonConveyor;
+import org.carlmontrobotics.commands.auton.AutonDrive;
 import org.carlmontrobotics.subsystems.Drivetrain;
 import org.carlmontrobotics.commands.ConveyorDefault;
 import org.carlmontrobotics.commands.EjectConveyor;
@@ -71,7 +72,7 @@ public class RobotContainer {
 
   
   public Command getAutonomousCommand() {
-    return new PutBlockAndDrive(drivetrain, conveyor);
+    return new SequentialCommandGroup(new AutonConveyor(conveyor), new AutonDrive(drivetrain));
   }
 
   /**
