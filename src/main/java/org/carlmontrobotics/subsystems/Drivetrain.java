@@ -45,6 +45,7 @@ public class Drivetrain extends SubsystemBase {
   public Drivetrain() {
     calibrateGyro();
     configureMotors();
+    SmartDashboard.putData(this);
     if (isPID){
       mecanumDrive = new MecanumDrive(
         this::setRPMFrontLeft,
