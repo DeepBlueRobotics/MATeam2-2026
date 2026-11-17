@@ -23,6 +23,7 @@ import com.revrobotics.spark.config.SparkBaseConfig;
 import com.studica.frc.AHRS;
 import com.studica.frc.AHRS.NavXComType;
 
+import edu.wpi.first.math.MathUtil;
 import edu.wpi.first.math.geometry.Rotation2d;
 import edu.wpi.first.util.sendable.SendableBuilder;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
@@ -93,16 +94,16 @@ public class Drivetrain extends SubsystemBase {
  //#endregion
  // #region getter, setter and drive
   private void setRPMFrontLeft(double setpoint){
-    PIDControllers[0].setSetpoint(setpoint, ControlType.kMAXMotionVelocityControl);
+    PIDControllers[0].setSetpoint(setpoint * MAX_SPEED, ControlType.kMAXMotionVelocityControl);
   }
   private void setRPMBackLeft(double setpoint){
-    PIDControllers[1].setSetpoint(setpoint, ControlType.kMAXMotionVelocityControl);
+    PIDControllers[1].setSetpoint(setpoint * MAX_SPEED, ControlType.kMAXMotionVelocityControl);
   }
   private void setRPMFrontRight(double setpoint){
-    PIDControllers[2].setSetpoint(setpoint, ControlType.kMAXMotionVelocityControl);
+    PIDControllers[2].setSetpoint(setpoint * MAX_SPEED, ControlType.kMAXMotionVelocityControl);
   }
   private void setRPMBackRight(double setpoint){
-    PIDControllers[3].setSetpoint(setpoint, ControlType.kMAXMotionVelocityControl);
+    PIDControllers[3].setSetpoint(setpoint * MAX_SPEED, ControlType.kMAXMotionVelocityControl);
   }
   public void drive(double forward, double swerve, double rotate){
     mecanumDrive.driveCartesian(forward, swerve, rotate, isFieldOriented ? gyro.getRotation2d().unaryMinus(): new Rotation2d());
@@ -145,6 +146,13 @@ public class Drivetrain extends SubsystemBase {
     double ySpeed = Math.abs(gyro.getVelocityY());
     return Math.hypot(xSpeed, ySpeed);
   }
+  public double getAvgError(){
+    double FLerror = motorEncoders[0].getVelocity() - PIDControllers[0].getSetpoint();
+    double FRerror = motorEncoders[1].getVelocity() - PIDControllers[1].getSetpoint();
+    double BLerror = motorEncoders[2].getVelocity() - PIDControllers[2].getSetpoint();
+    double BRerror = motorEncoders[3].getVelocity() - PIDControllers[3].getSetpoint();
+    return (FLerror + FRerror + BLerror + BRerror) / 4.0;
+  }
   @Override
   public void initSendable(SendableBuilder builder){
     super.initSendable(builder);
@@ -161,6 +169,11 @@ public class Drivetrain extends SubsystemBase {
     builder.addDoubleProperty("Speed in m/s", () -> this.getSpeed(), null);
     builder.addDoubleProperty("XSpeed in m/s", () -> Math.abs(gyro.getVelocityX()), null);
     builder.addDoubleProperty("YSpeed in m/s", () -> Math.abs(gyro.getVelocityY()), null);
+    builder.addDoubleProperty("Front Left motor error m/s", () -> motorEncoders[0].getVelocity() - PIDControllers[0].getSetpoint(), null);
+    builder.addDoubleProperty("Front Right motor error m/s", () -> motorEncoders[1].getVelocity() - PIDControllers[1].getSetpoint(), null);
+    builder.addDoubleProperty("Back Left motor error m/s", () -> motorEncoders[2].getVelocity() - PIDControllers[2].getSetpoint(), null);
+    builder.addDoubleProperty("Back Right motor error m/s", () -> motorEncoders[3].getVelocity() - PIDControllers[3].getSetpoint(), null);
+    builder.addDoubleProperty("Average Error in m/s", () -> this.getAvgError(), null);
   }
   // #endregion
   // #region other commands
@@ -169,16 +182,15 @@ public class Drivetrain extends SubsystemBase {
   @Override
   public void periodic() {
     // This method will be called once per scheduler run
-  if (!gyro.isConnected()){
-    if (Timer.getFPGATimestamp() - gyroErrorCounter > 5) {
-                    Elastic.sendNotification(notification.withLevel(Elastic.NotificationLevel.ERROR)
-                                                        .withDisplaySeconds(5)
-                                                        .withTitle("GYRO")
-                                                        .withDescription("The NavX Gyro is currently disconnected while driving in field oriented"));
-                    gyroErrorCounter = Timer.getFPGATimestamp();
-
-                }
-  }
+    if (!gyro.isConnected()){
+      if (Timer.getFPGATimestamp() - gyroErrorCounter > 5) {
+        Elastic.sendNotification(notification.withLevel(Elastic.NotificationLevel.ERROR)
+                                            .withDisplaySeconds(5)
+                                            .withTitle("GYRO")
+                                            .withDescription("The NavX Gyro is currently disconnected while driving in field oriented"));
+        gyroErrorCounter = Timer.getFPGATimestamp();
+      }
+    }
   }
     /* public void oldMecanumDrive(double forward, double strafe, double rotation){
       double topLeftSpeed = forward + strafe + rotation;
