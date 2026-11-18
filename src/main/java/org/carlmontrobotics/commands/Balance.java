@@ -22,7 +22,7 @@ public class Balance extends SequentialCommandGroup {
     addCommands(
       new RepeatCommand(new InstantCommand(() -> drivetrain.balance())),
       new SequentialCommandGroup(
-        new WaitUntilCommand(() -> drivetrain.isBalanced()),
+        new WaitUntilCommand(() -> drivetrain.getIsBalanced()),
         new InstantCommand(() -> drivetrain.stop())
       )
     );

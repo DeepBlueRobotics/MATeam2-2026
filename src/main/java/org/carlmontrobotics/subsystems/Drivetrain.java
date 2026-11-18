@@ -30,6 +30,8 @@ import edu.wpi.first.wpilibj2.command.SubsystemBase;
 
 public class Drivetrain extends SubsystemBase {
   /** Creates a new Drivetrain. */
+  //balance
+  private Boolean isBalanced;
   //gyro
   private final AHRS gyro = new AHRS(NavXComType.kMXP_SPI);
   //motors
@@ -156,8 +158,14 @@ public class Drivetrain extends SubsystemBase {
     double ySpeed = Math.abs(gyro.getVelocityY());
     return Math.hypot(xSpeed, ySpeed);
   }
-  public Boolean isBalanced(){
-    return Math.abs(gyro.getPitch()) < BALANCE_ANGLE_DEVIATION_TOLERANCE;
+  public double getPitch(){
+    return gyro.getPitch();
+  }
+  public void setIsBalanced(){
+    isBalanced = !isBalanced;
+  }
+  public Boolean getIsBalanced(){
+    return isBalanced;
   }
   @Override
   public void initSendable(SendableBuilder builder){

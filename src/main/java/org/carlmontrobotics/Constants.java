@@ -52,6 +52,6 @@ public final class Constants {
         public static final boolean CONVEYOR_INVERT = false; //TODO
     }
     public static final class AutonC {
-        public static final double BALANCE_ANGLE_DEVIATION_TOLERANCE = 0.1;
+        public static final double BALANCE_ANGLE_DEVIATION_TOLERANCE = 3;
     }
 }
