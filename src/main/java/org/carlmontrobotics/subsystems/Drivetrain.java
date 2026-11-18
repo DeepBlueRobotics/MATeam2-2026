@@ -36,6 +36,7 @@ public class Drivetrain extends SubsystemBase {
   private Boolean isBalanced;
   //gyro
   private final AHRS gyro = new AHRS(NavXComType.kMXP_SPI);
+  private double fieldOffset = 0;
   //motors
   private MecanumDrive mecanumDrive;
   private SparkBase[] motors = new SparkBase[4];
@@ -73,11 +74,10 @@ public class Drivetrain extends SubsystemBase {
       configs[i] = MotorControllerFactory.sparkConfig(DRIVE_MOTOR_TYPE);
       configs[i].inverted(INVERTED[i]);
       if (isPID){
-        configs[i].encoder.velocityConversionFactor(WHEEL_DIAMETER_METERS * Math.PI * GEAR_RATIO / 60);
-        configs[i].encoder.positionConversionFactor(WHEEL_DIAMETER_METERS * Math.PI * GEAR_RATIO);
-        configs[i].closedLoop.pid(kP[i], kI[i], kD[i]);
-        configs[i].closedLoop.maxMotion.maxAcceleration(MAX_ACCEL);
-        configs[i].closedLoop.feedForward.kS(kS[i]);
+        configs[i].encoder.velocityConversionFactor(VELOCITY_CONVERSION_FACTOR)
+                          .positionConversionFactor(POSITION_CONVERSION_FACTOR);
+        configs[i].closedLoop.pid(kP[i], kI[i], kD[i])
+                  .maxMotion.maxAcceleration(MAX_ACCEL);
       }
       motors[i] = MotorControllerFactory.createSpark(DRIVE_MOTOR_IDS[i], DRIVE_MOTOR_TYPE, configs[i]);
       motorEncoders[i] = motors[i].getEncoder();
@@ -102,7 +102,7 @@ public class Drivetrain extends SubsystemBase {
   //#endregion
   // #region driver methods
   public void drive(double forward, double swerve, double rotate){
-    mecanumDrive.driveCartesian(forward, swerve, rotate, isFieldOriented ? gyro.getRotation2d().unaryMinus(): new Rotation2d());
+    mecanumDrive.driveCartesian(forward, swerve, rotate, isFieldOriented ? new Rotation2d(this.getHeading()).unaryMinus(): new Rotation2d());
   }
   public double getBalanceSpeed(){
     double Speed;
@@ -144,8 +144,15 @@ public class Drivetrain extends SubsystemBase {
       }
     }
   }
-  public void resetZeroAngle(){
-    gyro.zeroYaw();
+  public void resetHeading(){
+    fieldOffset = gyro.getAngle();
+  }
+  public double getHeading(){
+    double gyroAngle = gyro.getAngle();
+    if (isFieldOriented){
+      gyroAngle -= fieldOffset;
+    }
+    return gyroAngle % 360;
   }
   // getter
   public Boolean getIsPID(){
@@ -207,16 +214,15 @@ public class Drivetrain extends SubsystemBase {
   @Override
   public void periodic() {
     // This method will be called once per scheduler run
-  if (!gyro.isConnected()){
-    if (Timer.getFPGATimestamp() - gyroErrorCounter > 5) {
-                    Elastic.sendNotification(notification.withLevel(Elastic.NotificationLevel.ERROR)
-                                                        .withDisplaySeconds(5)
-                                                        .withTitle("GYRO")
-                                                        .withDescription("The NavX Gyro is currently disconnected while driving in field oriented"));
-                    gyroErrorCounter = Timer.getFPGATimestamp();
-
-                }
-  }
+    if (!gyro.isConnected()){
+      if (Timer.getFPGATimestamp() - gyroErrorCounter > 5) {
+        Elastic.sendNotification(notification.withLevel(Elastic.NotificationLevel.ERROR)
+                                            .withDisplaySeconds(5)
+                                            .withTitle("GYRO")
+                                            .withDescription("The NavX Gyro is currently disconnected while driving in field oriented"));
+        gyroErrorCounter = Timer.getFPGATimestamp();
+      }
+    }
   }
     /* public void oldMecanumDrive(double forward, double strafe, double rotation){
       double topLeftSpeed = forward + strafe + rotation;

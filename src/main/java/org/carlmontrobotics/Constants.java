@@ -23,7 +23,7 @@ public final class Constants {
             public static final int port = 0;
             public static final int SLOW_DRIVE_BUTTON = Button.kRightBumper.value;
             public static final int CONVEYOR_EJECT_BUTTON = Button.kA.value;
-            public static final int RESET_ZERO_BUTTON = Button.kY.value;
+            public static final int RESET_HEADING_BUTTON = Button.kY.value;
         }
     }
     public static final class DrivetrainC{
@@ -38,11 +38,12 @@ public final class Constants {
         public static final double[] kP = {0.1, 0.1, 0.1, 0.1};
         public static final double[] kI = {0.0, 0.0, 0.0, 0.0};
         public static final double[] kD = {0.0, 0.0, 0.0, 0.0};
-        public static final double[] kS = {0.0, 0.0, 0.0, 0.0}; //Volts
         public static final double MAX_ACCEL = 0.0;
         public static final boolean[] INVERTED = {true, true, false, false};
         public static final double GEAR_RATIO = 72.0 / 11.0; //tooth count count_out / count_in
         public static final double WHEEL_DIAMETER_METERS = Units.inchesToMeters(4.0);
+        public static final double POSITION_CONVERSION_FACTOR = WHEEL_DIAMETER_METERS * Math.PI * GEAR_RATIO / 60;
+        public static final double VELOCITY_CONVERSION_FACTOR = WHEEL_DIAMETER_METERS * Math.PI * GEAR_RATIO;
     }
     public static final class ConveyorC {
         public static final MotorConfig CONVEYOR_MOTOR_TYPE = MotorConfig.NEO;
