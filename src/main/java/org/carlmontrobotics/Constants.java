@@ -38,8 +38,7 @@ public final class Constants {
         public static final double[] kP = {0.1, 0.1, 0.1, 0.1};
         public static final double[] kI = {0.0, 0.0, 0.0, 0.0};
         public static final double[] kD = {0.0, 0.0, 0.0, 0.0};
-        public static final double[] kS = {0.0, 0.0, 0.0, 0.0}; //Volts
-        public static final double MAX_ACCEL = 0.0;
+        public static final double MAX_ACCEL = 1.0;
         public static final boolean[] INVERTED = {true, true, false, false};
         public static final double GEAR_RATIO = 72.0 / 11.0; //tooth count count_out / count_in
         public static final double WHEEL_DIAMETER_METERS = Units.inchesToMeters(4.0);
