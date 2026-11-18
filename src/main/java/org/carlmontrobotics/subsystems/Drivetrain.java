@@ -138,20 +138,23 @@ public class Drivetrain extends SubsystemBase {
   public Boolean getIsPID(){
     return isPID;
   }
-  public void setPID(boolean newPID){
-    isPID = newPID;
+  public Boolean setPID(boolean newPID){
+    this.isPID = newPID;
+    return newPID;
   }
   public Boolean getIsBabyMode(){
     return isBabyMode;
   }
-  public void setBabyMode(boolean newBabyMode){
-    isBabyMode = newBabyMode;
+  public Boolean setBabyMode(boolean newBabyMode){
+    this.isBabyMode = newBabyMode;
+    return isBabyMode;
   }
   public Boolean getIsFieldOriented(){
     return isFieldOriented;
   }
-  public void setIsFieldOriented(boolean newFieldOriented){
-    isFieldOriented = newFieldOriented;
+  public Boolean setIsFieldOriented(boolean newFieldOriented){
+    this.isFieldOriented = newFieldOriented;
+    return isFieldOriented;
   }
   public double getSpeed(){
     double xSpeed = Math.abs(gyro.getVelocityX());
