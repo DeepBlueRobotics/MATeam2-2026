@@ -62,8 +62,8 @@ public class RobotContainer {
     new JoystickButton(driverController, OI.Driver.CONVEYOR_EJECT_BUTTON)
     .whileTrue(new EjectConveyor(conveyor));
 
-    new JoystickButton(driverController, OI.Driver.RESET_ZERO_BUTTON)
-    .onTrue(new InstantCommand(()->drivetrain.resetZeroAngle(), drivetrain));
+    new JoystickButton(driverController, OI.Driver.RESET_HEADING_BUTTON)
+    .onTrue(new InstantCommand(()->drivetrain.resetHeading(), drivetrain));
   }
 
   public Command getAutonomousCommand() {
