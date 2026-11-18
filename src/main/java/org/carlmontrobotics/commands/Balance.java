@@ -20,7 +20,7 @@ public class Balance extends SequentialCommandGroup {
     // Add your commands in the addCommands() call, e.g.
     // addCommands(new FooCommand(), new BarCommand());
     addCommands(
-      new RepeatCommand(new InstantCommand(() -> drivetrain.balance())),
+      new RepeatCommand(new InstantCommand(() -> drivetrain.drive(drivetrain.getBalanceSpeed(), 0.0, 0.0))),
       new SequentialCommandGroup(
         new WaitUntilCommand(() -> drivetrain.getIsBalanced()),
         new InstantCommand(() -> drivetrain.stop())

@@ -24,6 +24,8 @@ import com.revrobotics.spark.config.SparkBaseConfig;
 import com.studica.frc.AHRS;
 import com.studica.frc.AHRS.NavXComType;
 
+import edu.wpi.first.math.MathUtil;
+import edu.wpi.first.math.controller.PIDController;
 import edu.wpi.first.math.geometry.Rotation2d;
 import edu.wpi.first.util.sendable.SendableBuilder;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
@@ -44,6 +46,9 @@ public class Drivetrain extends SubsystemBase {
   private Boolean isBabyMode = false;
   private Boolean isPID = false;
   private Boolean isFieldOriented = true;
+  //Auton
+  Boolean onBeam = false;
+  PIDController balancePID = new PIDController(BALANCE_KP, BALANCE_KI, BALANCE_KD);
   public Drivetrain() {
     calibrateGyro();
     configureMotors();
@@ -99,12 +104,20 @@ public class Drivetrain extends SubsystemBase {
   public void drive(double forward, double swerve, double rotate){
     mecanumDrive.driveCartesian(forward, swerve, rotate, isFieldOriented ? gyro.getRotation2d().unaryMinus(): new Rotation2d());
   }
-  public void balance(){
-    if (gyro.getPitch() > 0){
-      this.drive(0.5 * (this.getIsBabyMode() ? BABY_MODE_SLOWDOWN : SLOW_DRIVE_SLOWDOWN), 0, 0);
-    } else if (gyro.getPitch() < 0 ){
-      this.drive(-0.5 * (this.getIsBabyMode() ? BABY_MODE_SLOWDOWN : SLOW_DRIVE_SLOWDOWN), 0, 0);
+  public double getBalanceSpeed(){
+    double Speed;
+    if (!onBeam){
+      Speed = BALANCE_MAX_SPEED * (this.getIsBabyMode() ? BABY_MODE_SLOWDOWN : SLOW_DRIVE_SLOWDOWN);
+      if (Math.abs(this.getPitch()) >= BALANCE_ANGLE_DEVIATION_TOLERANCE){
+        onBeam = true;
+      }
+    } else if (Math.abs(this.getPitch()) <= BALANCE_ANGLE_DEVIATION_TOLERANCE) {
+        Speed = 0.0;
+    } else {
+      Speed = -balancePID.calculate(this.getPitch(), 0.0);
+      Speed = MathUtil.clamp(Speed, -BALANCE_MAX_SPEED, BALANCE_MAX_SPEED);
     }
+    return Speed;
   }
  //#endregion
  // #region getter, setter

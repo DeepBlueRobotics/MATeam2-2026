@@ -14,6 +14,7 @@ import org.carlmontrobotics.Constants.OI.Driver;
 import org.carlmontrobotics.commands.TeleopDrive;
 import org.carlmontrobotics.subsystems.Conveyor;
 import org.carlmontrobotics.subsystems.Drivetrain;
+import org.carlmontrobotics.commands.Balance;
 import org.carlmontrobotics.commands.ConveyorDefault;
 import org.carlmontrobotics.commands.EjectConveyor;
 
@@ -67,7 +68,7 @@ public class RobotContainer {
   }
 
   public Command getAutonomousCommand() {
-    return Commands.print("No autonomous command configured");
+    return new Balance(drivetrain);
   }
 
   /**

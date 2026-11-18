@@ -4,7 +4,7 @@
 
 package org.carlmontrobotics.commands;
 
-import static org.carlmontrobotics.Constants.AutonC.BALANCE_ANGLE_DEVIATION_TOLERANCE;
+import static org.carlmontrobotics.Constants.AutonC.*;
 
 import org.carlmontrobotics.subsystems.Drivetrain;
 
@@ -46,6 +46,6 @@ public class isBalanced extends Command {
   // Returns true when the command should end.
   @Override
   public boolean isFinished() {
-    return CurrentTimestamp - StartTimestamp > 2;
+    return CurrentTimestamp - StartTimestamp > BALANCED_MINIMUM_SECONDS;
   }
 }
