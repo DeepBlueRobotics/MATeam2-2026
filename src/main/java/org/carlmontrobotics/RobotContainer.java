@@ -55,6 +55,7 @@ public class RobotContainer {
       () -> ProcessedAxisValue(driverController, Axis.kRightX),
       () -> driverController.getRawButton(OI.Driver.SLOW_DRIVE_BUTTON)
     ));
+    conveyor.setDefaultCommand(new ConveyorDefault(conveyor));
   } 
   
   private void registerAutoCommands() {}
