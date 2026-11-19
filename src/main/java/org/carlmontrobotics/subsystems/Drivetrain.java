@@ -162,6 +162,13 @@ public class Drivetrain extends SubsystemBase {
     double ySpeed = Math.abs(gyro.getVelocityY());
     return Math.hypot(xSpeed, ySpeed);
   }
+  public double getAvgError(){
+    double FLerror = motorEncoders[0].getVelocity() - PIDControllers[0].getSetpoint();
+    double FRerror = motorEncoders[1].getVelocity() - PIDControllers[1].getSetpoint();
+    double BLerror = motorEncoders[2].getVelocity() - PIDControllers[2].getSetpoint();
+    double BRerror = motorEncoders[3].getVelocity() - PIDControllers[3].getSetpoint();
+    return (FLerror + FRerror + BLerror + BRerror) / 4.0;
+  }
   @Override
   public void initSendable(SendableBuilder builder){
     super.initSendable(builder);
@@ -178,6 +185,11 @@ public class Drivetrain extends SubsystemBase {
     builder.addDoubleProperty("Speed in m/s", () -> this.getSpeed(), null);
     builder.addDoubleProperty("XSpeed in m/s", () -> Math.abs(gyro.getVelocityX()), null);
     builder.addDoubleProperty("YSpeed in m/s", () -> Math.abs(gyro.getVelocityY()), null);
+    builder.addDoubleProperty("Front Left motor error m/s", () -> motorEncoders[0].getVelocity() - PIDControllers[0].getSetpoint(), null);
+    builder.addDoubleProperty("Front Right motor error m/s", () -> motorEncoders[1].getVelocity() - PIDControllers[1].getSetpoint(), null);
+    builder.addDoubleProperty("Back Left motor error m/s", () -> motorEncoders[2].getVelocity() - PIDControllers[2].getSetpoint(), null);
+    builder.addDoubleProperty("Back Right motor error m/s", () -> motorEncoders[3].getVelocity() - PIDControllers[3].getSetpoint(), null);
+    builder.addDoubleProperty("Average Error in m/s", () -> this.getAvgError(), null);
   }
   // #endregion
   // #region other commands
