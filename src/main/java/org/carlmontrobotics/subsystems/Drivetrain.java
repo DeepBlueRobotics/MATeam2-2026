@@ -31,8 +31,6 @@ import edu.wpi.first.wpilibj2.command.SubsystemBase;
 
 public class Drivetrain extends SubsystemBase {
   /** Creates a new Drivetrain. */
-  //balance
-  private Boolean isBalanced;
   //gyro
   private final AHRS gyro = new AHRS(NavXComType.kMXP_SPI);
   private double fieldOffset = 0;
@@ -98,7 +96,7 @@ public class Drivetrain extends SubsystemBase {
   //#endregion
   // #region driver methods
   public void drive(double forward, double swerve, double rotate){
-    mecanumDrive.driveCartesian(forward, swerve, rotate, isFieldOriented ? new Rotation2d(this.getHeading()).unaryMinus(): new Rotation2d());
+    mecanumDrive.driveCartesian(forward, swerve, rotate, isFieldOriented ? new Rotation2d(Math.toRadians(this.getHeading())).unaryMinus(): new Rotation2d());
   }
  //#endregion
  // #region getter, setter
@@ -133,7 +131,7 @@ public class Drivetrain extends SubsystemBase {
     if (isFieldOriented){
       gyroAngle -= fieldOffset;
     }
-    return gyroAngle % 360;
+    return Math.IEEEremainder(gyroAngle, 360);
   }
   // getter
   public Boolean getIsPID(){
