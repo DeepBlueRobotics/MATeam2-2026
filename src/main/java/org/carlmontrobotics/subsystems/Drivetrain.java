@@ -100,7 +100,7 @@ public class Drivetrain extends SubsystemBase {
   //#endregion
   // #region driver methods
   public void drive(double forward, double swerve, double rotate){
-    mecanumDrive.driveCartesian(forward, swerve, rotate, isFieldOriented ? new Rotation2d(this.getHeading()).unaryMinus(): new Rotation2d());
+    mecanumDrive.driveCartesian(forward, swerve, rotate, isFieldOriented ? new Rotation2d(Math.toRadians(this.getHeading())).unaryMinus(): new Rotation2d());
   }
   public double getBalanceSpeed(){
     double Speed = BALANCE_NO_PID_SPEED;
