@@ -10,7 +10,6 @@ import org.carlmontrobotics.subsystems.Drivetrain;
 
 import edu.wpi.first.wpilibj.Timer;
 import edu.wpi.first.wpilibj2.command.Command;
-import net.bytebuddy.asm.MemberSubstitution.Current;
 
 /* You should consider using the more terse Command factories API instead https://docs.wpilib.org/en/stable/docs/software/commandbased/organizing-command-based.html#defining-commands */
 public class Balance extends Command {
