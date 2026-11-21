@@ -183,9 +183,6 @@ public class Drivetrain extends SubsystemBase {
   }
   public void setIsPIDAuton(boolean newPIDAuton){
     this.isPIDAuton = newPIDAuton;
-  public Boolean setIsFieldOriented(boolean newFieldOriented){
-    this.isFieldOriented = newFieldOriented;
-    return isFieldOriented;
   }
   public double getSpeed(){
     double xSpeed = Math.abs(gyro.getVelocityX());
@@ -200,6 +197,7 @@ public class Drivetrain extends SubsystemBase {
   }
   public Boolean getOnBeam(){
     return onBeam;
+  }
   public double getAvgError(){
     double FLerror = motorEncoders[0].getVelocity() - PIDControllers[0].getSetpoint();
     double FRerror = motorEncoders[1].getVelocity() - PIDControllers[1].getSetpoint();
