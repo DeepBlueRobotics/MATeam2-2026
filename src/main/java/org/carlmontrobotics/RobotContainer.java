@@ -8,15 +8,17 @@ package org.carlmontrobotics;
 // import org.carlmontrobotics.subsystems.*;
 // import org.carlmontrobotics.commands.*;
 import static org.carlmontrobotics.Constants.OI;
-import static org.carlmontrobotics.Constants.ConveyorC;
+
 import org.carlmontrobotics.Constants.OI;
 import org.carlmontrobotics.Constants.OI.Driver;
 import org.carlmontrobotics.commands.TeleopDrive;
-import org.carlmontrobotics.subsystems.Conveyor;
+import org.carlmontrobotics.commands.auton.AutonConveyor;
+import org.carlmontrobotics.commands.auton.AutonDrive;
 import org.carlmontrobotics.subsystems.Drivetrain;
 import org.carlmontrobotics.commands.Balance;
 import org.carlmontrobotics.commands.ConveyorDefault;
 import org.carlmontrobotics.commands.EjectConveyor;
+import org.carlmontrobotics.subsystems.Conveyor;
 
 //controllers
 import edu.wpi.first.wpilibj.GenericHID;
@@ -45,6 +47,7 @@ public class RobotContainer {
   public RobotContainer() {
     setDefaultCommands();
     setBindingsDriver();
+    setBindingsManipulator();
     registerAutoCommands();
   }
 
@@ -56,19 +59,25 @@ public class RobotContainer {
       () -> ProcessedAxisValue(driverController, Axis.kRightX),
       () -> driverController.getRawButton(OI.Driver.SLOW_DRIVE_BUTTON)
     ));
+    conveyor.setDefaultCommand(new ConveyorDefault(conveyor));
   } 
   
+  private void setBindingsManipulator() {}
   private void registerAutoCommands() {}
+  
+
+  
   private void setBindingsDriver() {
-    new JoystickButton(driverController, OI.Driver.CONVEYOR_EJECT_BUTTON)
+    new JoystickButton(driverController, Driver.CONVEYOR_EJECT_BUTTON)
     .whileTrue(new EjectConveyor(conveyor));
 
     new JoystickButton(driverController, OI.Driver.RESET_HEADING_BUTTON)
     .onTrue(new InstantCommand(()->drivetrain.resetHeading(), drivetrain));
   }
 
+  
   public Command getAutonomousCommand() {
-    return new Balance(drivetrain);
+    return new SequentialCommandGroup(new AutonConveyor(conveyor), new AutonDrive(drivetrain), new Balance(drivetrain));
   }
 
   /**

@@ -26,7 +26,7 @@ public final class Constants {
             public static final int RESET_HEADING_BUTTON = Button.kY.value;
         }
     }
-    public static final class DrivetrainC{
+    public static final class DrivetrainC {
         //TODO: test values and see if changes are needed
         public static final double DEAD_BAND_VALUE = 0.05;
         public static final double SLOW_DRIVE_SLOWDOWN = 0.4; //percentage of speed
@@ -38,19 +38,26 @@ public final class Constants {
         public static final double[] kP = {0.1, 0.1, 0.1, 0.1};
         public static final double[] kI = {0.0, 0.0, 0.0, 0.0};
         public static final double[] kD = {0.0, 0.0, 0.0, 0.0};
-        public static final double MAX_ACCEL = 0.0;
+        public static final double MAX_ACCEL = 1.0;
         public static final boolean[] INVERTED = {true, true, false, false};
         public static final double GEAR_RATIO = 72.0 / 11.0; //tooth count count_out / count_in
         public static final double WHEEL_DIAMETER_METERS = Units.inchesToMeters(4.0);
         public static final double POSITION_CONVERSION_FACTOR = WHEEL_DIAMETER_METERS * Math.PI * GEAR_RATIO / 60;
         public static final double VELOCITY_CONVERSION_FACTOR = WHEEL_DIAMETER_METERS * Math.PI * GEAR_RATIO;
     }
+    
     public static final class ConveyorC {
         public static final MotorConfig CONVEYOR_MOTOR_TYPE = MotorConfig.NEO;
-        public static final int CONVEYOR_MOTOR_ID = 12; //TODO
+        public static final int CONVEYOR_MOTOR_ID = 20; //TODO
         public static final double CONVEYOR_DEFAULT_SPEED = -0.1;
         public static final double CONVEYOR_EJECT_SPEED = 0.1;
-        public static final boolean CONVEYOR_INVERT = false; //TODO
+        public static final boolean CONVEYOR_INVERT = true; //TODO
+    }
+
+    public static final class Auton {
+        public static final double PUT_BLOCK_TIME = 5.0; //TODO
+        public static final double DRIVE_TIME = 10.0; //TODO
+        public static final double AUTON_SPEED = -0.3; 
     }
     public static final class AutonC {
         public static final double BALANCE_ANGLE_DEVIATION_TOLERANCE = 3;
@@ -62,3 +69,4 @@ public final class Constants {
         public static final double BALANCE_NO_PID_SPEED = 0.1;
     }
 }
+

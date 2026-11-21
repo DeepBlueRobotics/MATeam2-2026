@@ -12,13 +12,10 @@ import static org.carlmontrobotics.Constants.DrivetrainC.*;
 import static org.carlmontrobotics.Constants.AutonC.*;
 import org.carlmontrobotics.lib199.MotorControllerFactory;
 import org.carlmontrobotics.lib199.vendorLibs.Elastic;
-import org.carlmontrobotics.lib199.vendorLibs.Elastic.Notification;
 
 import com.revrobotics.RelativeEncoder;
 import com.revrobotics.spark.SparkBase;
 import com.revrobotics.spark.SparkBase.ControlType;
-import com.revrobotics.spark.SparkBase.PersistMode;
-import com.revrobotics.spark.SparkBase.ResetMode;
 import com.revrobotics.spark.SparkClosedLoopController;
 import com.revrobotics.spark.config.SparkBaseConfig;
 import com.studica.frc.AHRS;
@@ -158,20 +155,22 @@ public class Drivetrain extends SubsystemBase {
     if (isFieldOriented){
       gyroAngle -= fieldOffset;
     }
-    return gyroAngle % 360;
+    return Math.IEEEremainder(gyroAngle, 360);
   }
   // getter
   public Boolean getIsPID(){
     return isPID;
   }
-  public void setPID(boolean newPID){
+  public Boolean setPID(boolean newPID){
     this.isPID = newPID;
+    return newPID;
   }
   public Boolean getIsBabyMode(){
     return isBabyMode;
   }
-  public void setBabyMode(boolean newBabyMode){
+  public Boolean setBabyMode(boolean newBabyMode){
     this.isBabyMode = newBabyMode;
+    return isBabyMode;
   }
   public Boolean getIsFieldOriented(){
     return isFieldOriented;
@@ -184,6 +183,9 @@ public class Drivetrain extends SubsystemBase {
   }
   public void setIsPIDAuton(boolean newPIDAuton){
     this.isPIDAuton = newPIDAuton;
+  public Boolean setIsFieldOriented(boolean newFieldOriented){
+    this.isFieldOriented = newFieldOriented;
+    return isFieldOriented;
   }
   public double getSpeed(){
     double xSpeed = Math.abs(gyro.getVelocityX());
@@ -198,6 +200,12 @@ public class Drivetrain extends SubsystemBase {
   }
   public Boolean getOnBeam(){
     return onBeam;
+  public double getAvgError(){
+    double FLerror = motorEncoders[0].getVelocity() - PIDControllers[0].getSetpoint();
+    double FRerror = motorEncoders[1].getVelocity() - PIDControllers[1].getSetpoint();
+    double BLerror = motorEncoders[2].getVelocity() - PIDControllers[2].getSetpoint();
+    double BRerror = motorEncoders[3].getVelocity() - PIDControllers[3].getSetpoint();
+    return (FLerror + FRerror + BLerror + BRerror) / 4.0;
   }
   @Override
   public void initSendable(SendableBuilder builder){
@@ -216,6 +224,11 @@ public class Drivetrain extends SubsystemBase {
     builder.addDoubleProperty("Speed in m/s", () -> this.getSpeed(), null);
     builder.addDoubleProperty("XSpeed in m/s", () -> Math.abs(gyro.getVelocityX()), null);
     builder.addDoubleProperty("YSpeed in m/s", () -> Math.abs(gyro.getVelocityY()), null);
+    builder.addDoubleProperty("Front Left motor error m/s", () -> motorEncoders[0].getVelocity() - PIDControllers[0].getSetpoint(), null);
+    builder.addDoubleProperty("Front Right motor error m/s", () -> motorEncoders[1].getVelocity() - PIDControllers[1].getSetpoint(), null);
+    builder.addDoubleProperty("Back Left motor error m/s", () -> motorEncoders[2].getVelocity() - PIDControllers[2].getSetpoint(), null);
+    builder.addDoubleProperty("Back Right motor error m/s", () -> motorEncoders[3].getVelocity() - PIDControllers[3].getSetpoint(), null);
+    builder.addDoubleProperty("Average Error in m/s", () -> this.getAvgError(), null);
   }
   // #endregion
   // #region other commands
