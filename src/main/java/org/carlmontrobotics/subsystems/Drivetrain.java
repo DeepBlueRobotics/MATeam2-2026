@@ -44,7 +44,8 @@ public class Drivetrain extends SubsystemBase {
   private Boolean isBabyMode = false;
   private Boolean isPID = false;
   private Boolean isFieldOriented = true;
-  private Boolean isPIDAuton = true;
+  private Boolean isPIDAuton = false;
+  private Boolean isFieldOrientedAuton = false;
   //Auton
   private Boolean onBeam = false;
   private PIDController balancePID = new PIDController(BALANCE_KP, BALANCE_KI, BALANCE_KD);
@@ -165,6 +166,12 @@ public class Drivetrain extends SubsystemBase {
     this.isPID = newPID;
     return newPID;
   }
+  public Boolean getIsFieldOrientedAuton(){
+    return isFieldOrientedAuton;
+  }
+  public void setIsFieldOrientedAuton(boolean newIsFieldOrientedAuton){
+    isFieldOrientedAuton = newIsFieldOrientedAuton;
+  }
   public Boolean getIsBabyMode(){
     return isBabyMode;
   }
@@ -213,6 +220,7 @@ public class Drivetrain extends SubsystemBase {
     builder.addBooleanProperty("isBabyMode", ()->this.getIsBabyMode(), this::setBabyMode);
     builder.addBooleanProperty("isFieldOriented", ()->this.getIsFieldOriented(), this::setIsFieldOriented);
     builder.addBooleanProperty("isPIDAuton", () -> this.getIsPIDAuton(), this::setIsPIDAuton);
+    builder.addBooleanProperty("isFieldOrientedAuton", ()->this.getIsFieldOrientedAuton(), this::setIsFieldOrientedAuton);
     builder.addDoubleProperty("Front Left motor speed m/s", () -> motorEncoders[0].getVelocity(), null);
     builder.addDoubleProperty("Front Right motor speed m/s", () -> motorEncoders[1].getVelocity(), null);
     builder.addDoubleProperty("Back Left motor speed m/s", () -> motorEncoders[2].getVelocity(), null);

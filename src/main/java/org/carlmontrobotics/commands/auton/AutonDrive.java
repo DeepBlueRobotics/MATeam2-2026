@@ -14,11 +14,14 @@ import edu.wpi.first.wpilibj2.command.Command;
 public class AutonDrive extends Command {
   /** Creates a new AutonDrive. */
   Drivetrain drivetrain;
-
+  Boolean originalFieldOriented;
+  Boolean newFieldOriented;
   Timer timer = new Timer();
   public AutonDrive(Drivetrain drivetrain) {
     // Use addRequirements() here to declare subsystem dependencies.
     this.drivetrain = drivetrain;
+    this.originalFieldOriented = drivetrain.getIsFieldOriented();
+    this.newFieldOriented = drivetrain.getIsFieldOrientedAuton();
     addRequirements(drivetrain);
   }
 
@@ -26,7 +29,11 @@ public class AutonDrive extends Command {
   @Override
   public void initialize() {
     timer.restart();
- 
+    if (newFieldOriented){
+      drivetrain.setIsFieldOriented(true);
+    } else {
+      drivetrain.setIsFieldOriented(false);
+    }
   }
 
   // Called every time the scheduler runs while the command is scheduled.
@@ -39,6 +46,7 @@ public class AutonDrive extends Command {
   @Override
   public  void end(boolean interrupted) {
     drivetrain.drive(0, 0, 0);
+    drivetrain.setIsFieldOriented(originalFieldOriented);
    }
 
   // Returns true when the command should end.

@@ -17,9 +17,13 @@ public class Balance extends Command {
   Drivetrain drivetrain;
   double StartTimestamp = Timer.getFPGATimestamp();
   double CurrentTimestamp = Timer.getFPGATimestamp();
+  Boolean originalFieldOriented;
+  Boolean newFieldOriented;
   /** Creates a new isBalanced. */
   public Balance(Drivetrain drivetrain) {
     // Use addRequirements() here to declare subsystem dependencies.
+    this.originalFieldOriented = drivetrain.getIsFieldOriented();
+    this.newFieldOriented = drivetrain.getIsFieldOrientedAuton();
     this.drivetrain = drivetrain;
   }
 
@@ -27,6 +31,11 @@ public class Balance extends Command {
   @Override
   public void initialize() {
     timer.restart();
+    if (newFieldOriented){
+      drivetrain.setIsFieldOriented(true);
+    } else {
+      drivetrain.setIsFieldOriented(false);
+    }
   }
 
   // Called every time the scheduler runs while the command is scheduled.
@@ -42,6 +51,7 @@ public class Balance extends Command {
   @Override
   public void end(boolean interrupted) {
     drivetrain.stop();
+    drivetrain.setIsFieldOriented(originalFieldOriented);
   }
 
   // Returns true when the command should end.
