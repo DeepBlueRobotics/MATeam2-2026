@@ -59,5 +59,14 @@ public final class Constants {
         public static final double DRIVE_TIME = 10.0; //TODO
         public static final double AUTON_SPEED = -0.3; 
     }
+    public static final class AutonC {
+        public static final double BALANCE_ANGLE_DEVIATION_TOLERANCE = 3;
+        public static final double BALANCE_KP = 0.0;
+        public static final double BALANCE_KI = 0.0;
+        public static final double BALANCE_KD = 0.0;
+        public static final double BALANCE_MAX_SPEED = 0.25;
+        public static final double BALANCED_MINIMUM_SECONDS = 2;
+        public static final double BALANCE_NO_PID_SPEED = 0.1;
+    }
 }
 

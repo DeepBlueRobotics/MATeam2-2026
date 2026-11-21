@@ -9,6 +9,7 @@ import edu.wpi.first.wpilibj.drive.MecanumDrive;
 import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
 
 import static org.carlmontrobotics.Constants.DrivetrainC.*;
+import static org.carlmontrobotics.Constants.AutonC.*;
 import org.carlmontrobotics.lib199.MotorControllerFactory;
 import org.carlmontrobotics.lib199.vendorLibs.Elastic;
 
@@ -28,6 +29,8 @@ import edu.wpi.first.wpilibj2.command.SubsystemBase;
 
 public class Drivetrain extends SubsystemBase {
   /** Creates a new Drivetrain. */
+  //balance
+  private Boolean isBalanced;
   //gyro
   private final AHRS gyro = new AHRS(NavXComType.kMXP_SPI);
   private double fieldOffset = 0;
@@ -41,6 +44,10 @@ public class Drivetrain extends SubsystemBase {
   private Boolean isBabyMode = false;
   private Boolean isPID = false;
   private Boolean isFieldOriented = true;
+  private Boolean isPIDAuton = true;
+  //Auton
+  private Boolean onBeam = false;
+  private PIDController balancePID = new PIDController(BALANCE_KP, BALANCE_KI, BALANCE_KD);
   public Drivetrain() {
     calibrateGyro();
     configureMotors();
@@ -93,7 +100,27 @@ public class Drivetrain extends SubsystemBase {
   //#endregion
   // #region driver methods
   public void drive(double forward, double swerve, double rotate){
-    mecanumDrive.driveCartesian(forward, swerve, rotate, isFieldOriented ? new Rotation2d(Math.toRadians(this.getHeading())).unaryMinus(): new Rotation2d());
+    mecanumDrive.driveCartesian(forward, swerve, rotate, isFieldOriented ? new Rotation2d(this.getHeading()).unaryMinus(): new Rotation2d());
+  }
+  public double getBalanceSpeed(){
+    double Speed = BALANCE_NO_PID_SPEED;
+    if (!onBeam){
+      Speed = BALANCE_MAX_SPEED * (this.getIsBabyMode() ? BABY_MODE_SLOWDOWN : 1);
+      if (Math.abs(this.getPitch()) >= BALANCE_ANGLE_DEVIATION_TOLERANCE){
+        onBeam = true;
+      }
+    } else if (Math.abs(this.getPitch()) <= BALANCE_ANGLE_DEVIATION_TOLERANCE) {
+      // will NOT run if onBeam is not true
+        Speed = 0.0;
+        isBalanced = true;
+    } else {
+      isBalanced = false;
+      if (isPIDAuton){
+        Speed = -balancePID.calculate(this.getPitch(), 0.0);
+        Speed = MathUtil.clamp(Speed, -BALANCE_MAX_SPEED, BALANCE_MAX_SPEED);
+      }
+    }
+    return Speed;
   }
  //#endregion
  // #region getter, setter
@@ -148,14 +175,28 @@ public class Drivetrain extends SubsystemBase {
   public Boolean getIsFieldOriented(){
     return isFieldOriented;
   }
-  public Boolean setIsFieldOriented(boolean newFieldOriented){
+  public void setIsFieldOriented(boolean newFieldOriented){
     this.isFieldOriented = newFieldOriented;
-    return isFieldOriented;
+  }
+  public Boolean getIsPIDAuton(){
+    return this.isPIDAuton;
+  }
+  public void setIsPIDAuton(boolean newPIDAuton){
+    this.isPIDAuton = newPIDAuton;
   }
   public double getSpeed(){
     double xSpeed = Math.abs(gyro.getVelocityX());
     double ySpeed = Math.abs(gyro.getVelocityY());
     return Math.hypot(xSpeed, ySpeed);
+  }
+  public double getPitch(){
+    return gyro.getPitch();
+  }
+  public Boolean getIsBalanced(){
+    return isBalanced;
+  }
+  public Boolean getOnBeam(){
+    return onBeam;
   }
   public double getAvgError(){
     double FLerror = motorEncoders[0].getVelocity() - PIDControllers[0].getSetpoint();
@@ -171,6 +212,7 @@ public class Drivetrain extends SubsystemBase {
     builder.addBooleanProperty("isPID", () ->this.getIsPID(), this::setPID);
     builder.addBooleanProperty("isBabyMode", ()->this.getIsBabyMode(), this::setBabyMode);
     builder.addBooleanProperty("isFieldOriented", ()->this.getIsFieldOriented(), this::setIsFieldOriented);
+    builder.addBooleanProperty("isPIDAuton", () -> this.getIsPIDAuton(), this::setIsPIDAuton);
     builder.addDoubleProperty("Front Left motor speed m/s", () -> motorEncoders[0].getVelocity(), null);
     builder.addDoubleProperty("Front Right motor speed m/s", () -> motorEncoders[1].getVelocity(), null);
     builder.addDoubleProperty("Back Left motor speed m/s", () -> motorEncoders[2].getVelocity(), null);
