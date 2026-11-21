@@ -21,7 +21,7 @@ public class TeleopDrive extends Command {
   private DoubleSupplier swerve;
   private DoubleSupplier rotate;
   private BooleanSupplier slowDrive;
-  private Timer timer;
+  private Timer timer = new Timer();
   public TeleopDrive(Drivetrain drivetrain, DoubleSupplier forward, DoubleSupplier swerve, DoubleSupplier rotate, BooleanSupplier slowDrive) {
     this.forward = forward;
     this.swerve = swerve;
