@@ -36,9 +36,9 @@ public class TeleopDrive extends Command {
   // Called every time the scheduler runs while the command is scheduled.
   @Override
   public void execute() {
-    double forw = MathUtil.applyDeadband(forward.getAsDouble(), DEAD_BAND_VALUE) * (drivetrain.getIsBabyMode() ? BABY_MODE_SLOWDOWN: 1);
-    double swer = MathUtil.applyDeadband(swerve.getAsDouble(), DEAD_BAND_VALUE) * (drivetrain.getIsBabyMode() ? BABY_MODE_SLOWDOWN: 1);
-    double rot = MathUtil.applyDeadband(rotate.getAsDouble(), DEAD_BAND_VALUE) * (drivetrain.getIsBabyMode() ? BABY_MODE_SLOWDOWN: 1);
+    double forw = MathUtil.applyDeadband(forward.getAsDouble(), DEAD_BAND_VALUE) * (drivetrain.getIsBabyMode() ? BABY_MODE_SLOWDOWN: MOTOR_SLOWDOWN);
+    double swer = MathUtil.applyDeadband(swerve.getAsDouble(), DEAD_BAND_VALUE) * (drivetrain.getIsBabyMode() ? BABY_MODE_SLOWDOWN: MOTOR_SLOWDOWN);
+    double rot = MathUtil.applyDeadband(rotate.getAsDouble(), DEAD_BAND_VALUE) * (drivetrain.getIsBabyMode() ? BABY_MODE_SLOWDOWN: MOTOR_SLOWDOWN);
     if (slowDrive.getAsBoolean()) {
       forw = forw * SLOW_DRIVE_SLOWDOWN;
       swer = swer * SLOW_DRIVE_SLOWDOWN;
