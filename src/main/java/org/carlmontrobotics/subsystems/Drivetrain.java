@@ -6,6 +6,7 @@ package org.carlmontrobotics.subsystems;
 
 import edu.wpi.first.wpilibj.Timer;
 import edu.wpi.first.wpilibj.drive.MecanumDrive;
+import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
 
 import static org.carlmontrobotics.Constants.DrivetrainC.*;
 import org.carlmontrobotics.lib199.MotorControllerFactory;
@@ -19,6 +20,8 @@ import com.revrobotics.spark.config.SparkBaseConfig;
 import com.studica.frc.AHRS;
 import com.studica.frc.AHRS.NavXComType;
 
+import edu.wpi.first.math.MathUtil;
+import edu.wpi.first.math.controller.PIDController;
 import edu.wpi.first.math.geometry.Rotation2d;
 import edu.wpi.first.util.sendable.SendableBuilder;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
@@ -27,6 +30,7 @@ public class Drivetrain extends SubsystemBase {
   /** Creates a new Drivetrain. */
   //gyro
   private final AHRS gyro = new AHRS(NavXComType.kMXP_SPI);
+  private double fieldOffset = 0;
   //motors
   private MecanumDrive mecanumDrive;
   private SparkBase[] motors = new SparkBase[4];
@@ -40,6 +44,7 @@ public class Drivetrain extends SubsystemBase {
   public Drivetrain() {
     calibrateGyro();
     configureMotors();
+    SmartDashboard.putData(this);
     if (isPID){
       mecanumDrive = new MecanumDrive(
         this::setRPMFrontLeft,
@@ -60,11 +65,10 @@ public class Drivetrain extends SubsystemBase {
       configs[i] = MotorControllerFactory.sparkConfig(DRIVE_MOTOR_TYPE);
       configs[i].inverted(INVERTED[i]);
       if (isPID){
-        configs[i].encoder.velocityConversionFactor(WHEEL_DIAMETER_METERS * Math.PI * GEAR_RATIO / 60);
-        configs[i].encoder.positionConversionFactor(WHEEL_DIAMETER_METERS * Math.PI * GEAR_RATIO);
-        configs[i].closedLoop.pid(kP[i], kI[i], kD[i]);
-        configs[i].closedLoop.maxMotion.maxAcceleration(MAX_ACCEL);
-        configs[i].closedLoop.feedForward.kS(kS[i]);
+        configs[i].encoder.velocityConversionFactor(VELOCITY_CONVERSION_FACTOR)
+                          .positionConversionFactor(POSITION_CONVERSION_FACTOR);
+        configs[i].closedLoop.pid(kP[i], kI[i], kD[i])
+                  .maxMotion.maxAcceleration(MAX_ACCEL);
       }
       motors[i] = MotorControllerFactory.createSpark(DRIVE_MOTOR_IDS[i], DRIVE_MOTOR_TYPE, configs[i]);
       motorEncoders[i] = motors[i].getEncoder();
@@ -86,22 +90,24 @@ public class Drivetrain extends SubsystemBase {
     gyro.reset();
     System.out.println("NavX-MXP firmware version: " + gyro.getFirmwareVersion());
   }
+  //#endregion
+  // #region driver methods
+  public void drive(double forward, double swerve, double rotate){
+    mecanumDrive.driveCartesian(forward, swerve, rotate, isFieldOriented ? new Rotation2d(Math.toRadians(this.getHeading())).unaryMinus(): new Rotation2d());
+  }
  //#endregion
- // #region getter, setter and drive
+ // #region getter, setter
   private void setRPMFrontLeft(double setpoint){
-    PIDControllers[0].setSetpoint(setpoint, ControlType.kMAXMotionVelocityControl);
+    PIDControllers[0].setSetpoint(setpoint * MAX_SPEED, ControlType.kMAXMotionVelocityControl);
   }
   private void setRPMBackLeft(double setpoint){
-    PIDControllers[1].setSetpoint(setpoint, ControlType.kMAXMotionVelocityControl);
+    PIDControllers[1].setSetpoint(setpoint * MAX_SPEED, ControlType.kMAXMotionVelocityControl);
   }
   private void setRPMFrontRight(double setpoint){
-    PIDControllers[2].setSetpoint(setpoint, ControlType.kMAXMotionVelocityControl);
+    PIDControllers[2].setSetpoint(setpoint * MAX_SPEED, ControlType.kMAXMotionVelocityControl);
   }
   private void setRPMBackRight(double setpoint){
-    PIDControllers[3].setSetpoint(setpoint, ControlType.kMAXMotionVelocityControl);
-  }
-  public void drive(double forward, double swerve, double rotate){
-    mecanumDrive.driveCartesian(forward, swerve, rotate, isFieldOriented ? gyro.getRotation2d().unaryMinus(): new Rotation2d());
+    PIDControllers[3].setSetpoint(setpoint * MAX_SPEED, ControlType.kMAXMotionVelocityControl);
   }
   public void stop(){
     if (isPID){
@@ -114,32 +120,49 @@ public class Drivetrain extends SubsystemBase {
       }
     }
   }
-  public void resetZeroAngle(){
-    gyro.zeroYaw();
+  public void resetHeading(){
+    fieldOffset = gyro.getAngle();
+  }
+  public double getHeading(){
+    double gyroAngle = gyro.getAngle();
+    if (isFieldOriented){
+      gyroAngle -= fieldOffset;
+    }
+    return Math.IEEEremainder(gyroAngle, 360);
   }
   // getter
   public Boolean getIsPID(){
     return isPID;
   }
-  public void setPID(boolean newPID){
-    isPID = newPID;
+  public Boolean setPID(boolean newPID){
+    this.isPID = newPID;
+    return newPID;
   }
   public Boolean getIsBabyMode(){
     return isBabyMode;
   }
-  public void setBabyMode(boolean newBabyMode){
-    isBabyMode = newBabyMode;
+  public Boolean setBabyMode(boolean newBabyMode){
+    this.isBabyMode = newBabyMode;
+    return isBabyMode;
   }
   public Boolean getIsFieldOriented(){
     return isFieldOriented;
   }
-  public void setIsFieldOriented(boolean newFieldOriented){
-    isFieldOriented = newFieldOriented;
+  public Boolean setIsFieldOriented(boolean newFieldOriented){
+    this.isFieldOriented = newFieldOriented;
+    return isFieldOriented;
   }
   public double getSpeed(){
     double xSpeed = Math.abs(gyro.getVelocityX());
     double ySpeed = Math.abs(gyro.getVelocityY());
     return Math.hypot(xSpeed, ySpeed);
+  }
+  public double getAvgError(){
+    double FLerror = motorEncoders[0].getVelocity() - PIDControllers[0].getSetpoint();
+    double FRerror = motorEncoders[1].getVelocity() - PIDControllers[1].getSetpoint();
+    double BLerror = motorEncoders[2].getVelocity() - PIDControllers[2].getSetpoint();
+    double BRerror = motorEncoders[3].getVelocity() - PIDControllers[3].getSetpoint();
+    return (FLerror + FRerror + BLerror + BRerror) / 4.0;
   }
   @Override
   public void initSendable(SendableBuilder builder){
@@ -157,6 +180,11 @@ public class Drivetrain extends SubsystemBase {
     builder.addDoubleProperty("Speed in m/s", () -> this.getSpeed(), null);
     builder.addDoubleProperty("XSpeed in m/s", () -> Math.abs(gyro.getVelocityX()), null);
     builder.addDoubleProperty("YSpeed in m/s", () -> Math.abs(gyro.getVelocityY()), null);
+    builder.addDoubleProperty("Front Left motor error m/s", () -> motorEncoders[0].getVelocity() - PIDControllers[0].getSetpoint(), null);
+    builder.addDoubleProperty("Front Right motor error m/s", () -> motorEncoders[1].getVelocity() - PIDControllers[1].getSetpoint(), null);
+    builder.addDoubleProperty("Back Left motor error m/s", () -> motorEncoders[2].getVelocity() - PIDControllers[2].getSetpoint(), null);
+    builder.addDoubleProperty("Back Right motor error m/s", () -> motorEncoders[3].getVelocity() - PIDControllers[3].getSetpoint(), null);
+    builder.addDoubleProperty("Average Error in m/s", () -> this.getAvgError(), null);
   }
   // #endregion
   // #region other commands
@@ -165,16 +193,15 @@ public class Drivetrain extends SubsystemBase {
   @Override
   public void periodic() {
     // This method will be called once per scheduler run
-  if (!gyro.isConnected()){
-    if (Timer.getFPGATimestamp() - gyroErrorCounter > 5) {
-                    Elastic.sendNotification(notification.withLevel(Elastic.NotificationLevel.ERROR)
-                                                        .withDisplaySeconds(5)
-                                                        .withTitle("GYRO")
-                                                        .withDescription("The NavX Gyro is currently disconnected while driving in field oriented"));
-                    gyroErrorCounter = Timer.getFPGATimestamp();
-
-                }
-  }
+    if (!gyro.isConnected()){
+      if (Timer.getFPGATimestamp() - gyroErrorCounter > 5) {
+        Elastic.sendNotification(notification.withLevel(Elastic.NotificationLevel.ERROR)
+                                            .withDisplaySeconds(5)
+                                            .withTitle("GYRO")
+                                            .withDescription("The NavX Gyro is currently disconnected while driving in field oriented"));
+        gyroErrorCounter = Timer.getFPGATimestamp();
+      }
+    }
   }
     /* public void oldMecanumDrive(double forward, double strafe, double rotation){
       double topLeftSpeed = forward + strafe + rotation;

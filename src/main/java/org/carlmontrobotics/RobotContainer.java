@@ -58,6 +58,7 @@ public class RobotContainer {
       () -> ProcessedAxisValue(driverController, Axis.kRightX),
       () -> driverController.getRawButton(OI.Driver.SLOW_DRIVE_BUTTON)
     ));
+    conveyor.setDefaultCommand(new ConveyorDefault(conveyor));
   } 
   
   private void setBindingsManipulator() {}
@@ -68,6 +69,9 @@ public class RobotContainer {
   private void setBindingsDriver() {
     new JoystickButton(driverController, Driver.CONVEYOR_EJECT_BUTTON)
     .whileTrue(new EjectConveyor(conveyor));
+
+    new JoystickButton(driverController, OI.Driver.RESET_HEADING_BUTTON)
+    .onTrue(new InstantCommand(()->drivetrain.resetHeading(), drivetrain));
   }
 
   
