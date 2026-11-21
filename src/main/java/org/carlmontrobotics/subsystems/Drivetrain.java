@@ -46,6 +46,8 @@ public class Drivetrain extends SubsystemBase {
   private Boolean isFieldOriented = true;
   private Boolean isPIDAuton = false;
   private Boolean isFieldOrientedAuton = false;
+  private int teleopSeconds = 120;
+  private int teleopSecondsPast;
   //Auton
   private Boolean onBeam = false;
   private PIDController balancePID = new PIDController(BALANCE_KP, BALANCE_KI, BALANCE_KD);
@@ -212,6 +214,12 @@ public class Drivetrain extends SubsystemBase {
     double BRerror = motorEncoders[3].getVelocity() - PIDControllers[3].getSetpoint();
     return (FLerror + FRerror + BLerror + BRerror) / 4.0;
   }
+  public int processTeleopSeconds(){
+    return teleopSeconds - teleopSecondsPast;
+  }
+  public void setPastSeconds(int seconds){
+    this.teleopSecondsPast = seconds;
+  }
   @Override
   public void initSendable(SendableBuilder builder){
     super.initSendable(builder);
@@ -235,6 +243,7 @@ public class Drivetrain extends SubsystemBase {
     builder.addDoubleProperty("Back Left motor error m/s", () -> motorEncoders[2].getVelocity() - PIDControllers[2].getSetpoint(), null);
     builder.addDoubleProperty("Back Right motor error m/s", () -> motorEncoders[3].getVelocity() - PIDControllers[3].getSetpoint(), null);
     builder.addDoubleProperty("Average Error in m/s", () -> this.getAvgError(), null);
+    builder.addIntegerProperty("Teleop time left", () -> this.processTeleopSeconds(), null);
   }
   // #endregion
   // #region other commands
