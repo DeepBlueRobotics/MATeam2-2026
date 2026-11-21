@@ -47,9 +47,10 @@ public class Drivetrain extends SubsystemBase {
   private Boolean isBabyMode = false;
   private Boolean isPID = false;
   private Boolean isFieldOriented = true;
+  private Boolean isPIDAuton = true;
   //Auton
-  Boolean onBeam = false;
-  PIDController balancePID = new PIDController(BALANCE_KP, BALANCE_KI, BALANCE_KD);
+  private Boolean onBeam = false;
+  private PIDController balancePID = new PIDController(BALANCE_KP, BALANCE_KI, BALANCE_KD);
   public Drivetrain() {
     calibrateGyro();
     configureMotors();
@@ -105,17 +106,22 @@ public class Drivetrain extends SubsystemBase {
     mecanumDrive.driveCartesian(forward, swerve, rotate, isFieldOriented ? new Rotation2d(this.getHeading()).unaryMinus(): new Rotation2d());
   }
   public double getBalanceSpeed(){
-    double Speed;
+    double Speed = BALANCE_NO_PID_SPEED;
     if (!onBeam){
-      Speed = BALANCE_MAX_SPEED * (this.getIsBabyMode() ? BABY_MODE_SLOWDOWN : SLOW_DRIVE_SLOWDOWN);
+      Speed = BALANCE_MAX_SPEED * (this.getIsBabyMode() ? BABY_MODE_SLOWDOWN : 1);
       if (Math.abs(this.getPitch()) >= BALANCE_ANGLE_DEVIATION_TOLERANCE){
         onBeam = true;
       }
     } else if (Math.abs(this.getPitch()) <= BALANCE_ANGLE_DEVIATION_TOLERANCE) {
+      // will NOT run if onBeam is not true
         Speed = 0.0;
+        isBalanced = true;
     } else {
-      Speed = -balancePID.calculate(this.getPitch(), 0.0);
-      Speed = MathUtil.clamp(Speed, -BALANCE_MAX_SPEED, BALANCE_MAX_SPEED);
+      isBalanced = false;
+      if (isPIDAuton){
+        Speed = -balancePID.calculate(this.getPitch(), 0.0);
+        Speed = MathUtil.clamp(Speed, -BALANCE_MAX_SPEED, BALANCE_MAX_SPEED);
+      }
     }
     return Speed;
   }
@@ -158,23 +164,26 @@ public class Drivetrain extends SubsystemBase {
   public Boolean getIsPID(){
     return isPID;
   }
-  public Boolean setPID(boolean newPID){
+  public void setPID(boolean newPID){
     this.isPID = newPID;
-    return newPID;
   }
   public Boolean getIsBabyMode(){
     return isBabyMode;
   }
-  public Boolean setBabyMode(boolean newBabyMode){
+  public void setBabyMode(boolean newBabyMode){
     this.isBabyMode = newBabyMode;
-    return isBabyMode;
   }
   public Boolean getIsFieldOriented(){
     return isFieldOriented;
   }
-  public Boolean setIsFieldOriented(boolean newFieldOriented){
+  public void setIsFieldOriented(boolean newFieldOriented){
     this.isFieldOriented = newFieldOriented;
-    return isFieldOriented;
+  }
+  public Boolean getIsPIDAuton(){
+    return this.isPIDAuton;
+  }
+  public void setIsPIDAuton(boolean newPIDAuton){
+    this.isPIDAuton = newPIDAuton;
   }
   public double getSpeed(){
     double xSpeed = Math.abs(gyro.getVelocityX());
@@ -184,11 +193,11 @@ public class Drivetrain extends SubsystemBase {
   public double getPitch(){
     return gyro.getPitch();
   }
-  public void setIsBalanced(){
-    isBalanced = !isBalanced;
-  }
   public Boolean getIsBalanced(){
     return isBalanced;
+  }
+  public Boolean getOnBeam(){
+    return onBeam;
   }
   @Override
   public void initSendable(SendableBuilder builder){
@@ -197,6 +206,7 @@ public class Drivetrain extends SubsystemBase {
     builder.addBooleanProperty("isPID", () ->this.getIsPID(), this::setPID);
     builder.addBooleanProperty("isBabyMode", ()->this.getIsBabyMode(), this::setBabyMode);
     builder.addBooleanProperty("isFieldOriented", ()->this.getIsFieldOriented(), this::setIsFieldOriented);
+    builder.addBooleanProperty("isPIDAuton", () -> this.getIsPIDAuton(), this::setIsPIDAuton);
     builder.addDoubleProperty("Front Left motor speed m/s", () -> motorEncoders[0].getVelocity(), null);
     builder.addDoubleProperty("Front Right motor speed m/s", () -> motorEncoders[1].getVelocity(), null);
     builder.addDoubleProperty("Back Left motor speed m/s", () -> motorEncoders[2].getVelocity(), null);

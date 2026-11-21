@@ -4,27 +4,50 @@
 
 package org.carlmontrobotics.commands;
 
-import edu.wpi.first.wpilibj2.command.InstantCommand;
-import edu.wpi.first.wpilibj2.command.RepeatCommand;
-import edu.wpi.first.wpilibj2.command.SequentialCommandGroup;
-import edu.wpi.first.wpilibj2.command.WaitUntilCommand;
+import static org.carlmontrobotics.Constants.AutonC.*;
 
-import org.carlmontrobotics.subsystems.Drivetrain;;
+import org.carlmontrobotics.subsystems.Drivetrain;
 
-// NOTE:  Consider using this command inline, rather than writing a subclass.  For more
-// information, see:
-// https://docs.wpilib.org/en/stable/docs/software/commandbased/convenience-features.html
-public class Balance extends SequentialCommandGroup {
-  /** Creates a new Balance. */
+import edu.wpi.first.wpilibj.Timer;
+import edu.wpi.first.wpilibj2.command.Command;
+import net.bytebuddy.asm.MemberSubstitution.Current;
+
+/* You should consider using the more terse Command factories API instead https://docs.wpilib.org/en/stable/docs/software/commandbased/organizing-command-based.html#defining-commands */
+public class Balance extends Command {
+  Timer timer = new Timer();
+  Drivetrain drivetrain;
+  double StartTimestamp = Timer.getFPGATimestamp();
+  double CurrentTimestamp = Timer.getFPGATimestamp();
+  /** Creates a new isBalanced. */
   public Balance(Drivetrain drivetrain) {
-    // Add your commands in the addCommands() call, e.g.
-    // addCommands(new FooCommand(), new BarCommand());
-    addCommands(
-      new RepeatCommand(new InstantCommand(() -> drivetrain.drive(drivetrain.getBalanceSpeed(), 0.0, 0.0))),
-      new SequentialCommandGroup(
-        new WaitUntilCommand(() -> drivetrain.getIsBalanced()),
-        new InstantCommand(() -> drivetrain.stop())
-      )
-    );
+    // Use addRequirements() here to declare subsystem dependencies.
+    this.drivetrain = drivetrain;
+  }
+
+  // Called when the command is initially scheduled.
+  @Override
+  public void initialize() {
+    timer.restart();
+  }
+
+  // Called every time the scheduler runs while the command is scheduled.
+  @Override
+  public void execute() {
+    drivetrain.drive(drivetrain.getBalanceSpeed(), 0.0, 0.0);
+    if (!(Math.abs(drivetrain.getPitch()) <= BALANCE_ANGLE_DEVIATION_TOLERANCE && drivetrain.getOnBeam())){
+      CurrentTimestamp = Timer.getFPGATimestamp();
+    }
+  }
+
+  // Called once the command ends or is interrupted.
+  @Override
+  public void end(boolean interrupted) {
+    drivetrain.stop();
+  }
+
+  // Returns true when the command should end.
+  @Override
+  public boolean isFinished() {
+    return CurrentTimestamp - StartTimestamp > BALANCED_MINIMUM_SECONDS && drivetrain.getIsBalanced();
   }
 }
