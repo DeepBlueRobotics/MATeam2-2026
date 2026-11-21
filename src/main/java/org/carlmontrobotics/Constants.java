@@ -26,7 +26,7 @@ public final class Constants {
             public static final int RESET_HEADING_BUTTON = Button.kY.value;
         }
     }
-    public static final class DrivetrainC{
+    public static final class DrivetrainC {
         //TODO: test values and see if changes are needed
         public static final double DEAD_BAND_VALUE = 0.05;
         public static final double SLOW_DRIVE_SLOWDOWN = 0.4; //percentage of speed
@@ -45,6 +45,7 @@ public final class Constants {
         public static final double POSITION_CONVERSION_FACTOR = WHEEL_DIAMETER_METERS * Math.PI * GEAR_RATIO / 60;
         public static final double VELOCITY_CONVERSION_FACTOR = WHEEL_DIAMETER_METERS * Math.PI * GEAR_RATIO;
     }
+    
     public static final class ConveyorC {
         public static final MotorConfig CONVEYOR_MOTOR_TYPE = MotorConfig.NEO;
         public static final int CONVEYOR_MOTOR_ID = 20; //TODO
@@ -52,4 +53,11 @@ public final class Constants {
         public static final double CONVEYOR_EJECT_SPEED = 0.1;
         public static final boolean CONVEYOR_INVERT = true; //TODO
     }
+
+    public static final class Auton {
+        public static final double PUT_BLOCK_TIME = 5.0; //TODO
+        public static final double DRIVE_TIME = 10.0; //TODO
+        public static final double AUTON_SPEED = -0.3; 
+    }
 }
+
