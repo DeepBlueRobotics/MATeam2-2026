@@ -9,15 +9,20 @@ package org.carlmontrobotics;
 // import org.carlmontrobotics.commands.*;
 import static org.carlmontrobotics.Constants.OI;
 
+import org.carlmontrobotics.Constants.OI;
 import org.carlmontrobotics.Constants.OI.Driver;
+import org.carlmontrobotics.commands.TeleopDrive;
+import org.carlmontrobotics.commands.auton.AutonConveyor;
+import org.carlmontrobotics.commands.auton.AutonDrive;
+import org.carlmontrobotics.subsystems.Drivetrain;
 import org.carlmontrobotics.commands.ConveyorDefault;
 import org.carlmontrobotics.commands.EjectConveyor;
-import org.carlmontrobotics.subsytems.Conveyor;
+import org.carlmontrobotics.subsystems.Conveyor;
 
 //controllers
 import edu.wpi.first.wpilibj.GenericHID;
 import edu.wpi.first.wpilibj.XboxController.Axis;
-
+import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
 //commands
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.Commands;
@@ -35,24 +40,39 @@ public class RobotContainer {
   //1. using GenericHID allows us to use different kinds of controllers
   //2. Use absolute paths from constants to reduce confusion
   public final GenericHID driverController = new GenericHID(OI.Driver.port);
+  public final Drivetrain drivetrain = new Drivetrain();
   public final Conveyor conveyor = new Conveyor();
 
   public RobotContainer() {
-
     setDefaultCommands();
     setBindingsDriver();
+    setBindingsManipulator();
+    registerAutoCommands();
   }
 
   private void setDefaultCommands() {
-    conveyor.setDefaultCommand(new ConveyorDefault(conveyor));
-  }
+    drivetrain.setDefaultCommand(new TeleopDrive(
+      drivetrain,
+      () -> ProcessedAxisValue(driverController, Axis.kLeftY),
+      () -> ProcessedAxisValue(driverController, Axis.kLeftX),
+      () -> ProcessedAxisValue(driverController, Axis.kRightX),
+      () -> driverController.getRawButton(OI.Driver.SLOW_DRIVE_BUTTON)
+    ));
+  } 
+  
+  private void setBindingsManipulator() {}
+  private void registerAutoCommands() {}
+  
+
+  
   private void setBindingsDriver() {
     new JoystickButton(driverController, Driver.CONVEYOR_EJECT_BUTTON)
     .whileTrue(new EjectConveyor(conveyor));
   }
 
+  
   public Command getAutonomousCommand() {
-    return Commands.print("No autonomous command configured");
+    return new SequentialCommandGroup(new AutonConveyor(conveyor), new AutonDrive(drivetrain));
   }
 
   /**
