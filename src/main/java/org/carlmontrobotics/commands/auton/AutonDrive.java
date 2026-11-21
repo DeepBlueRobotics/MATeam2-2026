@@ -45,7 +45,7 @@ public class AutonDrive extends Command {
   // Called once the command ends or is interrupted.
   @Override
   public  void end(boolean interrupted) {
-    drivetrain.drive(0, 0, 0);
+    drivetrain.stop();
     drivetrain.setIsFieldOriented(originalFieldOriented);
    }
 

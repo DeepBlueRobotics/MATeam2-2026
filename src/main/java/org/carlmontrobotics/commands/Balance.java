@@ -17,13 +17,11 @@ public class Balance extends Command {
   Drivetrain drivetrain;
   double StartTimestamp = Timer.getFPGATimestamp();
   double CurrentTimestamp = Timer.getFPGATimestamp();
-  Boolean originalFieldOriented;
-  Boolean newFieldOriented;
+  Boolean originalFieldOriented = drivetrain.getIsFieldOriented();
+  Boolean newFieldOriented = drivetrain.getIsFieldOrientedAuton();
   /** Creates a new isBalanced. */
   public Balance(Drivetrain drivetrain) {
     // Use addRequirements() here to declare subsystem dependencies.
-    this.originalFieldOriented = drivetrain.getIsFieldOriented();
-    this.newFieldOriented = drivetrain.getIsFieldOrientedAuton();
     this.drivetrain = drivetrain;
   }
 
