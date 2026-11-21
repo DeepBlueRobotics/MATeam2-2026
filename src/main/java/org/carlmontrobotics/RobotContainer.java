@@ -77,7 +77,7 @@ public class RobotContainer {
 
   
   public Command getAutonomousCommand() {
-    return new SequentialCommandGroup(new AutonConveyor(conveyor), new AutonDrive(drivetrain), new Balance(drivetrain));
+    return new SequentialCommandGroup(new AutonConveyor(conveyor), new AutonDrive(drivetrain));
   }
 
   /**

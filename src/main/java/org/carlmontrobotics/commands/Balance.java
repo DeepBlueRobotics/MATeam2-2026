@@ -30,21 +30,21 @@ public class Balance extends Command {
   // Called when the command is initially scheduled.
   @Override
   public void initialize() {
-    timer.restart();
-    if (newFieldOriented){
-      drivetrain.setIsFieldOriented(true);
-    } else {
-      drivetrain.setIsFieldOriented(false);
-    }
+    // timer.restart();
+    // if (newFieldOriented){
+    //   drivetrain.setIsFieldOriented(true);
+    // } else {
+    //   drivetrain.setIsFieldOriented(false);
+    // }
   }
 
   // Called every time the scheduler runs while the command is scheduled.
   @Override
   public void execute() {
-    drivetrain.drive(drivetrain.getBalanceSpeed(), 0.0, 0.0);
-    if (!(Math.abs(drivetrain.getPitch()) <= BALANCE_ANGLE_DEVIATION_TOLERANCE && drivetrain.getOnBeam())){
-      CurrentTimestamp = Timer.getFPGATimestamp();
-    }
+    // drivetrain.drive(drivetrain.getBalanceSpeed(), 0.0, 0.0);
+    // if (!(Math.abs(drivetrain.getPitch()) <= BALANCE_ANGLE_DEVIATION_TOLERANCE && drivetrain.getOnBeam())){
+    //   CurrentTimestamp = Timer.getFPGATimestamp();
+    // }
   }
 
   // Called once the command ends or is interrupted.

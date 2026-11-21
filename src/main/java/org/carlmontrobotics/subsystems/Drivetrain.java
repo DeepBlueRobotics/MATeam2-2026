@@ -229,20 +229,21 @@ public class Drivetrain extends SubsystemBase {
     builder.addBooleanProperty("isFieldOriented", ()->this.getIsFieldOriented(), this::setIsFieldOriented);
     builder.addBooleanProperty("isPIDAuton", () -> this.getIsPIDAuton(), this::setIsPIDAuton);
     builder.addBooleanProperty("isFieldOrientedAuton", ()->this.getIsFieldOrientedAuton(), this::setIsFieldOrientedAuton);
-    builder.addDoubleProperty("Front Left motor speed m/s", () -> motorEncoders[0].getVelocity(), null);
-    builder.addDoubleProperty("Front Right motor speed m/s", () -> motorEncoders[1].getVelocity(), null);
-    builder.addDoubleProperty("Back Left motor speed m/s", () -> motorEncoders[2].getVelocity(), null);
-    builder.addDoubleProperty("Back Right motor speed m/s", () -> motorEncoders[3].getVelocity(), null);
+    // builder.addDoubleProperty("Front Left motor speed m/s", () -> motorEncoders[0].getVelocity(), null);
+    // builder.addDoubleProperty("Front Right motor speed m/s", () -> motorEncoders[1].getVelocity(), null);
+    // builder.addDoubleProperty("Back Left motor speed m/s", () -> motorEncoders[2].getVelocity(), null);
+    // builder.addDoubleProperty("Back Right motor speed m/s", () -> motorEncoders[3].getVelocity(), null);
     builder.addDoubleProperty("Direction(Yaw) degrees", () -> (gyro.getYaw()) * -1, null);
     builder.addDoubleProperty("Turn speed degrees/s", () -> gyro.getRate(), null);
-    builder.addDoubleProperty("Speed in m/s", () -> this.getSpeed(), null);
-    builder.addDoubleProperty("XSpeed in m/s", () -> Math.abs(gyro.getVelocityX()), null);
-    builder.addDoubleProperty("YSpeed in m/s", () -> Math.abs(gyro.getVelocityY()), null);
-    builder.addDoubleProperty("Front Left motor error m/s", () -> motorEncoders[0].getVelocity() - PIDControllers[0].getSetpoint(), null);
-    builder.addDoubleProperty("Front Right motor error m/s", () -> motorEncoders[1].getVelocity() - PIDControllers[1].getSetpoint(), null);
-    builder.addDoubleProperty("Back Left motor error m/s", () -> motorEncoders[2].getVelocity() - PIDControllers[2].getSetpoint(), null);
-    builder.addDoubleProperty("Back Right motor error m/s", () -> motorEncoders[3].getVelocity() - PIDControllers[3].getSetpoint(), null);
-    builder.addDoubleProperty("Average Error in m/s", () -> this.getAvgError(), null);
+    
+    // builder.addDoubleProperty("Speed in m/s", () -> this.getSpeed(), null);
+    // builder.addDoubleProperty("XSpeed in m/s", () -> Math.abs(gyro.getVelocityX()), null);
+    // // builder.addDoubleProperty("YSpeed in m/s", () -> Math.abs(gyro.getVelocityY()), null);
+    // builder.addDoubleProperty("Front Left motor error m/s", () -> motorEncoders[0].getVelocity() - PIDControllers[0].getSetpoint(), null);
+    // builder.addDoubleProperty("Front Right motor error m/s", () -> motorEncoders[1].getVelocity() - PIDControllers[1].getSetpoint(), null);
+    // builder.addDoubleProperty("Back Left motor error m/s", () -> motorEncoders[2].getVelocity() - PIDControllers[2].getSetpoint(), null);
+    // builder.addDoubleProperty("Back Right motor error m/s", () -> motorEncoders[3].getVelocity() - PIDControllers[3].getSetpoint(), null);
+    // builder.addDoubleProperty("Average Error in m/s", () -> this.getAvgError(), null);
     builder.addIntegerProperty("Teleop time left", () -> this.processTeleopSeconds(), null);
   }
   // #endregion
