@@ -47,7 +47,7 @@ public class Drivetrain extends SubsystemBase {
   private Boolean isPIDAuton = false;
   private Boolean isFieldOrientedAuton = false;
   private int teleopSeconds = 120;
-  private int teleopSecondsPast;
+  private int teleopSecondsPast = 0.0;
   //Auton
   private Boolean onBeam = false;
   private PIDController balancePID = new PIDController(BALANCE_KP, BALANCE_KI, BALANCE_KD);
