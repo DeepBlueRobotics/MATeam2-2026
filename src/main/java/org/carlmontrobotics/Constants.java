@@ -50,15 +50,15 @@ public final class Constants {
     public static final class ConveyorC {
         public static final MotorConfig CONVEYOR_MOTOR_TYPE = MotorConfig.NEO;
         public static final int CONVEYOR_MOTOR_ID = 20; //TODO
-        public static final double CONVEYOR_DEFAULT_SPEED = -0.1;
+        public static final double CONVEYOR_DEFAULT_SPEED = -0.2;
         public static final double CONVEYOR_EJECT_SPEED = 0.1;
         public static final boolean CONVEYOR_INVERT = true; //TODO
     }
 
     public static final class Auton {
         public static final double PUT_BLOCK_TIME = 3.0; //TODO
-        public static final double DRIVE_TIME = 3.0; //TODO
-        public static final double AUTON_SPEED = 0.3; 
+        public static final double DRIVE_TIME = 2.25; //TODO
+        public static final double AUTON_SPEED = 0.15; 
     }
     public static final class AutonC {
         public static final double BALANCE_ANGLE_DEVIATION_TOLERANCE = 3;

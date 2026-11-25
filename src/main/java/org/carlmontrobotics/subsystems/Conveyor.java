@@ -44,7 +44,5 @@ public class Conveyor extends SubsystemBase {
     super.initSendable(builder);
     builder.setSmartDashboardType("Conveyor");
     builder.addDoubleProperty("Conveyor Speed", () -> this.getSpeed(), null);
-  }
-
-  
+  }  
 }
