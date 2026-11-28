@@ -15,8 +15,8 @@ import edu.wpi.first.wpilibj2.command.Command;
 public class Balance extends Command {
   Timer timer = new Timer();
   Drivetrain drivetrain;
-  double StartTimestamp = Timer.getFPGATimestamp();
-  double CurrentTimestamp = Timer.getFPGATimestamp();
+  double startTimestamp;
+  double currentTimestamp = Timer.getFPGATimestamp();
   Boolean originalFieldOriented;
   Boolean newFieldOriented;
   /** Creates a new isBalanced. */
@@ -28,6 +28,7 @@ public class Balance extends Command {
   // Called when the command is initially scheduled.
   @Override
   public void initialize() {
+    startTimestamp = Timer.getFPGATimestamp();
     originalFieldOriented = drivetrain.getIsFieldOriented();
     newFieldOriented = drivetrain.getIsFieldOrientedAuton();
     timer.restart();
@@ -41,10 +42,11 @@ public class Balance extends Command {
   // Called every time the scheduler runs while the command is scheduled.
   @Override
   public void execute() {
-    // drivetrain.drive(drivetrain.getBalanceSpeed(), 0.0, 0.0);
-    // if (!(Math.abs(drivetrain.getPitch()) <= BALANCE_ANGLE_DEVIATION_TOLERANCE && drivetrain.getOnBeam())){
-    //   CurrentTimestamp = Timer.getFPGATimestamp();
-    // }
+    drivetrain.drive(drivetrain.getBalanceSpeed(), 0.0, 0.0);
+    currentTimestamp = Timer.getFPGATimestamp();
+    if (!(Math.abs(drivetrain.getPitch()) <= BALANCE_ANGLE_DEVIATION_TOLERANCE && drivetrain.getOnBeam())){
+       startTimestamp = Timer.getFPGATimestamp();
+    }
   }
 
   // Called once the command ends or is interrupted.
@@ -57,6 +59,6 @@ public class Balance extends Command {
   // Returns true when the command should end.
   @Override
   public boolean isFinished() {
-    return CurrentTimestamp - StartTimestamp > BALANCED_MINIMUM_SECONDS && drivetrain.getIsBalanced();
+    return currentTimestamp - startTimestamp > BALANCED_MINIMUM_SECONDS && drivetrain.getIsBalanced();
   }
 }
