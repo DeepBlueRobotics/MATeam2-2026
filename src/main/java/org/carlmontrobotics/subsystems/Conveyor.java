@@ -14,6 +14,7 @@ import com.revrobotics.spark.SparkBase;
 import com.revrobotics.spark.config.SparkBaseConfig;
 
 import edu.wpi.first.util.sendable.SendableBuilder;
+import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
 
 public class Conveyor extends SubsystemBase {
@@ -21,6 +22,7 @@ public class Conveyor extends SubsystemBase {
   private SparkBase conveyorMotor;
   private RelativeEncoder conveyorEncoder;
   public Conveyor() {
+    SmartDashboard.putData(this);
     SparkBaseConfig conveyorConfig = MotorControllerFactory.sparkConfig(MotorConfig.NEO);
     conveyorConfig.inverted(ConveyorC.CONVEYOR_INVERT);
     conveyorMotor = MotorControllerFactory.createSpark(ConveyorC.CONVEYOR_MOTOR_ID, ConveyorC.CONVEYOR_MOTOR_TYPE, conveyorConfig);
