@@ -41,10 +41,10 @@ public class Balance extends Command {
   // Called every time the scheduler runs while the command is scheduled.
   @Override
   public void execute() {
-    // drivetrain.drive(drivetrain.getBalanceSpeed(), 0.0, 0.0);
-    // if (!(Math.abs(drivetrain.getPitch()) <= BALANCE_ANGLE_DEVIATION_TOLERANCE && drivetrain.getOnBeam())){
-    //   CurrentTimestamp = Timer.getFPGATimestamp();
-    // }
+    drivetrain.drive(drivetrain.getBalanceSpeed(), 0.0, 0.0);
+    if (!(Math.abs(drivetrain.getPitch()) <= BALANCE_ANGLE_DEVIATION_TOLERANCE && drivetrain.getOnBeam())){
+       CurrentTimestamp = Timer.getFPGATimestamp();
+    }
   }
 
   // Called once the command ends or is interrupted.
