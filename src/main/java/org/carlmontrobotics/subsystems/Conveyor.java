@@ -22,7 +22,6 @@ public class Conveyor extends SubsystemBase {
   private SparkBase conveyorMotor;
   private RelativeEncoder conveyorEncoder;
   public Conveyor() {
-    SmartDashboard.putData(this);
     SparkBaseConfig conveyorConfig = MotorControllerFactory.sparkConfig(MotorConfig.NEO);
     conveyorConfig.inverted(ConveyorC.CONVEYOR_INVERT);
     this.conveyorMotor = MotorControllerFactory.createSpark(ConveyorC.CONVEYOR_MOTOR_ID, ConveyorC.CONVEYOR_MOTOR_TYPE, conveyorConfig);
